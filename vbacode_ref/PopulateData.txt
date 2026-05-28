@@ -1,0 +1,1778 @@
+Attribute VB_Name = "PopulateData"
+Sub PastInfo(SendDest As Variant, ReDest As Variant)
+    If ReDest = "-" Or ReDest = "" Then
+        SendDest.Interior.ColorIndex = 40 'orange
+        SendDest.FormatConditions.Add(xlBlanksCondition).Interior.ColorIndex = 19 'yellow
+        SendDest.Value = ""
+    Else
+        SendDest.Value = ReDest.Value
+        SendDest.Interior.ColorIndex = 35 'green
+        SendDest.FormatConditions.Add(xlCellValue, xlNotEqual, ReDest.Value).Interior.ColorIndex = 34 'blue
+    End If
+
+End Sub
+
+Sub PastInfo2(SendDest As Variant)
+        SendDest.Interior.ColorIndex = 40 'orange
+        SendDest.FormatConditions.Add(xlBlanksCondition).Interior.ColorIndex = 19 'yellow
+        SendDest.Value = ""
+End Sub
+
+Sub Copy_Drawing_Block()
+' Copy_Drawing_Block Macro
+
+Application.DisplayAlerts = False
+Application.ScreenUpdating = False
+Application.Calculation = xlCalculationManual
+
+Worksheets("Technical Summary").Activate
+
+'''''Get amount of conveyors
+conveyorCount = 0
+For k = 1 To 60
+    If Not (Cells(5, k * 2).Value = "") Then
+        conveyorCount = conveyorCount + 1
+    End If
+Next k
+    
+    Sheets("Drafting Table").Activate
+    Cells.Select
+    Selection.Delete Shift:=xlUp
+    Cells.Select
+    Range("B4").Activate
+    Selection.ClearContents
+    ActiveSheet.Pictures.Select
+    'ActiveSheet.Shapes.SelectAll
+    Selection.Delete
+
+
+
+
+For P = 1 To conveyorCount
+        Sheets("Drafting Table Templete").Range("A1:AO27").Copy
+        With Sheets("Drafting Table").Range("A" & (P * 28 - 27))
+        .PasteSpecial xlValues
+        .PasteSpecial xlFormats
+        .PasteSpecial xlPasteColumnWidths
+        End With
+        Application.CutCopyMode = False
+Next P
+        
+For k = 1 To conveyorCount
+        'Heading
+        Sheets("Drafting Table").Cells((k * 28 - 27), 1) = Sheets("Technical Summary").Cells(3, k * 2 + 2) & " SUMMARY"
+        Sheets("Drafting Table").Cells((k * 28 - 26), 1) = Sheets("Technical Summary").Cells(3, k * 2 + 2) & " SUMMARY"
+        
+        'From
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 25), 2)
+        Call PastInfo2(infoset)
+        
+        'To
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 24), 2)
+        Call PastInfo2(infoset)
+        
+        ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+        'Block 1
+        'Design Cap
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 23), 3)
+        Set infoget = Sheets("Technical Summary").Cells(14, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+       
+        'Design Cap
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 22), 3)
+        Call PastInfo2(infoset)
+
+        'Horiz Pulley Crs
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 21), 3)
+        Set infoget = Sheets("Technical Summary").Cells(16, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Lift
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 20), 3)
+        Set infoget = Sheets("Technical Summary").Cells(17, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Belt Speed
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 19), 3)
+        Set infoget = Sheets("Technical Summary").Cells(15, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Head Pulley Speed
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 18), 3)
+        Set infoget = Sheets("Technical Summary").Cells(49, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Demand Power
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 17), 3)
+        Set infoget = Sheets("Technical Summary").Cells(22, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Demand Power Nominal
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 16), 3)
+        Call PastInfo2(infoset)
+
+        'Starter Control
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 15), 3)
+        Set infoget = Sheets("Technical Summary").Cells(30, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Starter Time
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 14), 3)
+        Set infoget = Sheets("Technical Summary").Cells(32, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Stopping Time Emergency
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 12), 3)
+        Set infoget = Sheets("Technical Summary").Cells(32, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+
+        'Stopping Time VVF
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 11), 3)
+        Set infoget = Sheets("Technical Summary").Cells(32, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+
+        
+''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+        'Material Details
+        'Material Conveyed
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 7), 3)
+        Set infoget = Sheets("Technical Summary").Cells(8, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Max Lump Size
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 5), 3)
+        Set infoget = Sheets("Technical Summary").Cells(8, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+ 
+        'High Bulk Density
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 4), 3)
+        Set infoget = Sheets("Technical Summary").Cells(10, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Low Bulk Density
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 3), 3)
+        Set infoget = Sheets("Technical Summary").Cells(10, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Surcharge Angle
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 2), 3)
+        Set infoget = Sheets("Technical Summary").Cells(12, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Angle of repose
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 1), 3)
+        Call PastInfo2(infoset)
+ 
+        'Nom Angle of repose
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 0), 3)
+        Set infoget = Sheets("Technical Summary").Cells(12, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+
+        'Moister content
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 + 1), 3)
+        Set infoget = Sheets("Technical Summary").Cells(9, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+        'Belt Tension Diagram
+        'T1 Start
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 24), 7)
+        Set infoget = Sheets("Technical Summary").Cells(20, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'T1 Running
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 23), 7)
+        Set infoget = Sheets("Technical Summary").Cells(19, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'T1 No-Op
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 22), 7)
+        Call PastInfo2(infoset)
+
+        'T1 Block Chute
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 21), 7)
+        Call PastInfo2(infoset)
+
+        'T1 Motor Peak Torque
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 20), 7)
+        Call PastInfo2(infoset)
+ 
+        'T2 Start
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 24), 9)
+        Set infoget = Sheets("Technical Summary").Cells(20, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+
+        'T2 Running
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 23), 9)
+        Set infoget = Sheets("Technical Summary").Cells(19, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+
+        'T2 No-Op
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 22), 9)
+        Call PastInfo2(infoset)
+        
+        'T2 Block Chute
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 21), 9)
+        Call PastInfo2(infoset)
+
+        'T2 Motor Peak Torque
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 20), 9)
+        Call PastInfo2(infoset)
+
+        'T3 Start
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 24), 10)
+        Set infoget = Sheets("Technical Summary").Cells(249, k * 2 + 3)
+    If infoget = "-" Or infoget = "" Then
+        infoset.Interior.ColorIndex = 40 'orange
+        infoset.FormatConditions.Add(xlBlanksCondition).Interior.ColorIndex = 19 'yellow
+        infoset.Value = ""
+    Else
+        T3Split = Split(Sheets("Technical Summary").Cells(249, k * 2 + 3))
+        On Error Resume Next
+        infoset.Value = T3Split(3)
+        infoset.Interior.ColorIndex = 35 'green
+        infoset.FormatConditions.Add(xlCellValue, xlNotEqual, T3Split(3)).Interior.ColorIndex = 34 'blue
+    End If
+
+        
+        'T3 Running
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 23), 10)
+        Set infoget = Sheets("Technical Summary").Cells(249, k * 2 + 3)
+    If infoget = "-" Or infoget = "" Then
+        infoset.Interior.ColorIndex = 40 'orange
+        infoset.FormatConditions.Add(xlBlanksCondition).Interior.ColorIndex = 19 'yellow
+        infoset.Value = ""
+    Else
+        T3Split = Split(Sheets("Technical Summary").Cells(249, k * 2 + 3))
+        On Error Resume Next
+        infoset.Value = T3Split(0)
+        infoset.Interior.ColorIndex = 35 'green
+        infoset.FormatConditions.Add(xlCellValue, xlNotEqual, T3Split(0)).Interior.ColorIndex = 34 'blue
+    End If
+        
+ 
+        'T3 No-Op
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 22), 10)
+        Call PastInfo2(infoset)
+
+        'T3 Block Chute
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 21), 10)
+        Call PastInfo2(infoset)
+
+        'T3 Motor Peak Torque
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 20), 10)
+        Call PastInfo2(infoset)
+
+        ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+        'Picture
+        Set piclocGet = Sheets("Technical Summary").Range(Split(Sheets("Technical Summary").Cells(2, (k * 2 + 2)).Address(), "$")(1) & "2:" & Split(Sheets("Technical Summary").Cells(2, (k * 2 + 3)).Address(), "$")(1) & "2")
+        Set picloc = Sheets("Drafting Table").Range(Split(Sheets("Drafting Table").Cells((k * 28 - 19), 5).Address(), "$")(1) & (k * 28 - 19) & ":" & Split(Sheets("Drafting Table").Cells((k * 28 - 14), 11).Address(), "$")(1) & (k * 28 - 14))
+        piclocGet.CopyPicture xlScreen, xlPicture
+        picloc.Select
+        Sheets("Drafting Table").Paste
+        Selection.ShapeRange.IncrementRotation 90#
+        Selection.ShapeRange.LockAspectRatio = True
+        Selection.ShapeRange.Width = picloc.Height
+        Selection.ShapeRange.Left = picloc.Left + (picloc.Width - Selection.ShapeRange.Width) / 2
+        Selection.ShapeRange.Top = picloc.Top + (picloc.Height - Selection.ShapeRange.Height) / 2
+        
+        ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+        'Belt
+        'Make
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 12), 8)
+        Call PastInfo2(infoset)
+
+        'Width
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 11), 8)
+        Set infoget = Sheets("Technical Summary").Cells(68, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Tape Lenght
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 10), 8)
+        Set infoget = Sheets("Technical Summary").Cells(74, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+
+        'Designation
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 9), 8)
+        Set infoget = Sheets("Technical Summary").Cells(69, k * 2 + 3)
+    If infoget = "-" Or infoget = "" Then
+        infoset.Interior.ColorIndex = 40 'orange
+        infoset.FormatConditions.Add(xlBlanksCondition).Interior.ColorIndex = 19 'yellow
+        infoset.Value = ""
+    Else
+        If infoget = "---" Then
+            infoset.Value = "ST " & Sheets("Technical Summary").Cells(69, k * 2 + 2)
+            infoset.Interior.ColorIndex = 35 'green
+            infoset.FormatConditions.Add(xlCellValue, xlNotEqual, "ST " & Sheets("Technical Summary").Cells(69, k * 2 + 2)).Interior.ColorIndex = 34 'blue
+        ElseIf infoget = "0" Then
+            infoset.Value = "SW " & Sheets("Technical Summary").Cells(69, k * 2 + 2)
+            infoset.Interior.ColorIndex = 35 'green
+            infoset.FormatConditions.Add(xlCellValue, xlNotEqual, "SW " & Sheets("Technical Summary").Cells(69, k * 2 + 2)).Interior.ColorIndex = 34 'blue
+        Else
+            infoset.Value = "EP " & Sheets("Technical Summary").Cells(69, k * 2 + 2) & "/" & Sheets("Technical Summary").Cells(69, k * 2 + 3)
+            infoset.Interior.ColorIndex = 35 'green
+            infoset.FormatConditions.Add(xlCellValue, xlNotEqual, "EP " & Sheets("Technical Summary").Cells(69, k * 2 + 2) & "/" & Sheets("Technical Summary").Cells(69, k * 2 + 3)).Interior.ColorIndex = 34 'blue
+        End If
+
+    End If
+        
+        'No. of Plies
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 8), 8)
+        Set infoget = Sheets("Technical Summary").Cells(69, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+
+        'Rated tension
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 7), 8)
+        Set infoget = Sheets("Technical Summary").Cells(69, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+        
+        'Top Cover / Cover Grade
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 6), 8)
+        Set infoget = Sheets("Technical Summary").Cells(70, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+        
+        'Bottom Cover/Cover Grade
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 5), 8)
+        Set infoget = Sheets("Technical Summary").Cells(71, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Mass (Empty)
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 4), 8)
+        Set infoget = Sheets("Technical Summary").Cells(72, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Belt Thickness
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 3), 8)
+        Call PastInfo2(infoset)
+
+        ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+        'Take-Up
+        'Type
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 0), 8)
+        Set infoget = Sheets("Technical Summary").Cells(196, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Total Take-Up Mass
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 + 1), 8)
+        Set infoget = Sheets("Technical Summary").Cells(196, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+        
+        ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+        'Motor
+        'Installed Power
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 24), 14)
+        Set infoget = Sheets("Technical Summary").Cells(39, k * 2 + 2)
+    If infoget = "-" Or infoget = "" Then
+        infoset.Interior.ColorIndex = 40 'orange
+        infoset.FormatConditions.Add(xlBlanksCondition).Interior.ColorIndex = 19 'yellow
+        infoset.Value = ""
+    Else
+        infoset.Value = Sheets("Technical Summary").Cells(39, k * 2 + 2) & " x " & Sheets("Technical Summary").Cells(38, k * 2 + 2)
+        infoset.Interior.ColorIndex = 35 'green
+        infoset.FormatConditions.Add(xlCellValue, xlNotEqual, Sheets("Technical Summary").Cells(39, k * 2 + 2) & " x " & Sheets("Technical Summary").Cells(38, k * 2 + 2)).Interior.ColorIndex = 34 'blue
+    End If
+
+        'Demand Power
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 23), 14)
+        Set infoget = Sheets("Technical Summary").Cells(22, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Speed
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 22), 14)
+        Set infoget = Sheets("Technical Summary").Cells(38, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+
+        'Rated Torque
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 21), 14)
+        Call PastInfo2(infoset)
+        
+        'Frame
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 20), 14)
+        Call PastInfo2(infoset)
+        
+        'Shaft dia
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 19), 14)
+        Set infoget = Sheets("Technical Summary").Cells(42, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Mass (each)
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 18), 14)
+        Set infoget = Sheets("Technical Summary").Cells(45, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Inertia
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 17), 14)
+        Set infoget = Sheets("Technical Summary").Cells(42, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+
+        'Voltage
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 16), 14)
+        Set infoget = Sheets("Technical Summary").Cells(41, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Drawing No.
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 15), 14)
+        Call PastInfo2(infoset)
+
+        ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+        'Reducer
+        'Make
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 12), 14)
+        Call PastInfo2(infoset)
+
+        'Quantity
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 11), 14)
+        Set infoget = Sheets("Technical Summary").Cells(46, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Type
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 10), 14)
+        Set infoget = Sheets("Technical Summary").Cells(47, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Mech Rating
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 9), 14)
+        Call PastInfo2(infoset)
+
+        'Termal Rating
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 8), 14)
+        Set infoget = Sheets("Technical Summary").Cells(53, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Ratio
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 7), 14)
+        Set infoget = Sheets("Technical Summary").Cells(51, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Output Speed
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 6), 14)
+        Set infoget = Sheets("Technical Summary").Cells(49, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'High Speed Shaft Dia
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 5), 14)
+        Set infoget = Sheets("Technical Summary").Cells(48, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+
+        'Low Speed Shaft Dia
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 4), 14)
+        Set infoget = Sheets("Technical Summary").Cells(49, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+
+        'Mass W/o Oil
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 3), 14)
+        Call PastInfo2(infoset)
+
+        'Inertia at H.S.S
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 2), 14)
+        Call PastInfo2(infoset)
+
+        'Drawing Number
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 1), 14)
+        Call PastInfo2(infoset)
+ 
+        ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+        'High Speed Coupling
+        'Make
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 25), 18)
+        Set infoget = Sheets("Technical Summary").Cells(54, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+
+        'Qty
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 24), 18)
+        Set infoget = Sheets("Technical Summary").Cells(54, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Model
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 23), 18)
+        Set infoget = Sheets("Technical Summary").Cells(55, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+    
+        'Type
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 22), 18)
+        Set infoget = Sheets("Technical Summary").Cells(55, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Rating
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 21), 18)
+        Call PastInfo2(infoset)
+
+        'Service Factor
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 20), 18)
+        Call PastInfo2(infoset)
+
+        'Mass
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 19), 18)
+        Call PastInfo2(infoset)
+        
+        'Inertia
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 18), 18)
+        Call PastInfo2(infoset)
+  
+        'Drawing Number
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 17), 18)
+        Call PastInfo2(infoset)
+  
+        ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+        'Low Speed Coupling
+        'Make
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 12), 18)
+        Set infoget = Sheets("Technical Summary").Cells(57, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+
+        'Qty
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 11), 18)
+        Set infoget = Sheets("Technical Summary").Cells(57, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+ 
+        'Model
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 10), 18)
+        Set infoget = Sheets("Technical Summary").Cells(58, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+
+        'Type
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 9), 18)
+        Set infoget = Sheets("Technical Summary").Cells(58, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+  
+        'Rating
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 8), 18)
+        Call PastInfo2(infoset)
+  
+        'Service Factor
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 7), 18)
+        Call PastInfo2(infoset)
+
+        'Mass
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 6), 18)
+        Call PastInfo2(infoset)
+
+        'Inertia
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 5), 18)
+        Call PastInfo2(infoset)
+
+        'Drawing Number
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 4), 18)
+        Call PastInfo2(infoset)
+
+        ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+        'HoldBack
+        'Make
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 25), 22)
+        Set infoget = Sheets("Technical Summary").Cells(64, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+
+        'Qty
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 24), 22)
+        Set infoget = Sheets("Technical Summary").Cells(64, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Model
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 23), 22)
+        Set infoget = Sheets("Technical Summary").Cells(65, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+
+        'Type
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 22), 22)
+        Set infoget = Sheets("Technical Summary").Cells(65, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Loc
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 21), 22)
+        Set infoget = Sheets("Technical Summary").Cells(66, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Nominal Bore
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 20), 22)
+        Call PastInfo2(infoset)
+   
+        'Torque Cap
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 19), 22)
+        Call PastInfo2(infoset)
+ 
+        'Service Factor
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 18), 22)
+        Call PastInfo2(infoset)
+        
+        'Mass
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 17), 22)
+        Call PastInfo2(infoset)
+
+        'Drawing Number
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 16), 22)
+        Call PastInfo2(infoset)
+
+        ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+        'Brake
+        'Make
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 12), 22)
+        Set infoget = Sheets("Technical Summary").Cells(60, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+
+        'Qty
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 11), 22)
+        Set infoget = Sheets("Technical Summary").Cells(60, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Model
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 10), 22)
+        Set infoget = Sheets("Technical Summary").Cells(61, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+
+        'Type
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 9), 22)
+        Set infoget = Sheets("Technical Summary").Cells(61, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Method
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 8), 22)
+        Call PastInfo2(infoset)
+        
+        'Loc
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 7), 22)
+        Set infoget = Sheets("Technical Summary").Cells(62, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Disc Width
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 6), 22)
+        Call PastInfo2(infoset)
+
+        'Disc Diameter
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 5), 22)
+        Call PastInfo2(infoset)
+  
+         'Torque Cap
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 4), 22)
+        Call PastInfo2(infoset)
+
+        'Breake Eenergy
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 3), 22)
+        Call PastInfo2(infoset)
+        
+        'Disc Inertia
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 2), 22)
+        Call PastInfo2(infoset)
+
+        'Total Mass
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 1), 22)
+        Call PastInfo2(infoset)
+
+        'Drawing number
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 0), 22)
+        Call PastInfo2(infoset)
+
+        ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+        'Pulley
+        
+        ''Drive
+        'Dia & Face Width
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 24), 26)
+        Set infoget = Sheets("Technical Summary").Cells(220, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 24), 27)
+        Set infoget = Sheets("Technical Summary").Cells(219, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Lagging
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 24), 28)
+        Set infoget = Sheets("Technical Summary").Cells(224, k * 2 + 3)
+    If infoget = "-" Or infoget = "" Then
+        infoset.Interior.ColorIndex = 40 'orange
+        infoset.FormatConditions.Add(xlBlanksCondition).Interior.ColorIndex = 19 'yellow
+        infoset.Value = ""
+    Else
+        infoset.Value = Left(Sheets("Technical Summary").Cells(224, k * 2 + 3), InStr(Sheets("Technical Summary").Cells(224, k * 2 + 3), " / ")) & " " & Sheets("Technical Summary").Cells(224, k * 2 + 2)
+        infoset.Interior.ColorIndex = 35 'green
+        infoset.FormatConditions.Add(xlCellValue, xlNotEqual, Left(Sheets("Technical Summary").Cells(224, k * 2 + 3), InStr(Sheets("Technical Summary").Cells(224, k * 2 + 3), " / ")) & " " & Sheets("Technical Summary").Cells(224, k * 2 + 2)).Interior.ColorIndex = 34 'blue
+    End If
+        
+        'Drawing No
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 24), 29)
+        Call PastInfo2(infoset)
+  
+        ''HT Bends
+        'Dia & Face Width
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 23), 26)
+        Set infoget = Sheets("Technical Summary").Cells(228, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 23), 27)
+        Set infoget = Sheets("Technical Summary").Cells(227, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Lagging
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 23), 28)
+        Set infoget = Sheets("Technical Summary").Cells(232, k * 2 + 3)
+    If infoget = "-" Or infoget = "" Then
+        infoset.Interior.ColorIndex = 40 'orange
+        infoset.FormatConditions.Add(xlBlanksCondition).Interior.ColorIndex = 19 'yellow
+        infoset.Value = ""
+    Else
+        infoset.Value = Left(Sheets("Technical Summary").Cells(232, k * 2 + 3), InStr(Sheets("Technical Summary").Cells(232, k * 2 + 3), " / ")) & " " & Sheets("Technical Summary").Cells(232, k * 2 + 2)
+        infoset.Interior.ColorIndex = 35 'green
+        infoset.FormatConditions.Add(xlCellValue, xlNotEqual, Left(Sheets("Technical Summary").Cells(232, k * 2 + 3), InStr(Sheets("Technical Summary").Cells(232, k * 2 + 3), " / ")) & " " & Sheets("Technical Summary").Cells(232, k * 2 + 2)).Interior.ColorIndex = 34 'blue
+    End If
+
+        
+        'Drawing No
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 23), 29)
+        Call PastInfo2(infoset)
+
+        ''TAKE-UP & LT BENDS
+        'Dia & Face Width
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 22), 26)
+        Set infoget = Sheets("Technical Summary").Cells(236, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 22), 27)
+        Set infoget = Sheets("Technical Summary").Cells(235, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Lagging
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 22), 28)
+        Set infoget = Sheets("Technical Summary").Cells(240, k * 2 + 3)
+    If infoget = "-" Or infoget = "" Then
+        infoset.Interior.ColorIndex = 40 'orange
+        infoset.FormatConditions.Add(xlBlanksCondition).Interior.ColorIndex = 19 'yellow
+        infoset.Value = ""
+    Else
+        infoset.Value = Left(Sheets("Technical Summary").Cells(240, k * 2 + 3), InStr(Sheets("Technical Summary").Cells(240, k * 2 + 3), " / ")) & " " & Sheets("Technical Summary").Cells(240, k * 2 + 2)
+        infoset.Interior.ColorIndex = 35 'green
+        infoset.FormatConditions.Add(xlCellValue, xlNotEqual, Left(Sheets("Technical Summary").Cells(240, k * 2 + 3), InStr(Sheets("Technical Summary").Cells(240, k * 2 + 3), " / ")) & " " & Sheets("Technical Summary").Cells(240, k * 2 + 2)).Interior.ColorIndex = 34 'blue
+    End If
+   
+        'Drawing No
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 22), 29)
+        Call PastInfo2(infoset)
+
+        ''Tail
+        'Dia & Face Width
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 21), 26)
+        Set infoget = Sheets("Technical Summary").Cells(244, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 21), 27)
+        Set infoget = Sheets("Technical Summary").Cells(243, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Lagging
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 21), 28)
+        Set infoget = Sheets("Technical Summary").Cells(248, k * 2 + 3)
+    If infoget = "-" Or infoget = "" Then
+        infoset.Interior.ColorIndex = 40 'orange
+        infoset.FormatConditions.Add(xlBlanksCondition).Interior.ColorIndex = 19 'yellow
+        infoset.Value = ""
+    Else
+        infoset.Value = Left(Sheets("Technical Summary").Cells(248, k * 2 + 3), InStr(Sheets("Technical Summary").Cells(248, k * 2 + 3), " / ")) & " " & Sheets("Technical Summary").Cells(248, k * 2 + 2)
+        infoset.Interior.ColorIndex = 35 'green
+        infoset.FormatConditions.Add(xlCellValue, xlNotEqual, Left(Sheets("Technical Summary").Cells(248, k * 2 + 3), InStr(Sheets("Technical Summary").Cells(248, k * 2 + 3), " / ")) & " " & Sheets("Technical Summary").Cells(248, k * 2 + 2)).Interior.ColorIndex = 34 'blue
+    End If
+
+        'Drawing No
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 21), 29)
+        Call PastInfo2(infoset)
+
+        ''LT Snub
+        'Dia & Face Width
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 20), 26)
+        Set infoget = Sheets("Technical Summary").Cells(252, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 20), 27)
+        Set infoget = Sheets("Technical Summary").Cells(251, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Lagging
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 20), 28)
+        Set infoget = Sheets("Technical Summary").Cells(256, k * 2 + 3)
+    If infoget = "-" Or infoget = "" Then
+        infoset.Interior.ColorIndex = 40 'orange
+        infoset.FormatConditions.Add(xlBlanksCondition).Interior.ColorIndex = 19 'yellow
+        infoset.Value = ""
+    Else
+        infoset.Value = Left(Sheets("Technical Summary").Cells(256, k * 2 + 3), InStr(Sheets("Technical Summary").Cells(256, k * 2 + 3), " / ")) & " " & Sheets("Technical Summary").Cells(256, k * 2 + 2)
+        infoset.Interior.ColorIndex = 35 'green
+        infoset.FormatConditions.Add(xlCellValue, xlNotEqual, Left(Sheets("Technical Summary").Cells(256, k * 2 + 3), InStr(Sheets("Technical Summary").Cells(256, k * 2 + 3), " / ")) & " " & Sheets("Technical Summary").Cells(256, k * 2 + 2)).Interior.ColorIndex = 34 'blue
+    End If
+
+        'Drawing No
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 20), 29)
+        Call PastInfo2(infoset)
+
+        ''Head
+        'Dia & Face Width
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 19), 26)
+        Set infoget = Sheets("Technical Summary").Cells(260, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 19), 27)
+        Set infoget = Sheets("Technical Summary").Cells(259, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Lagging
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 19), 28)
+        Set infoget = Sheets("Technical Summary").Cells(264, k * 2 + 3)
+    If infoget = "-" Or infoget = "" Then
+        infoset.Interior.ColorIndex = 40 'orange
+        infoset.FormatConditions.Add(xlBlanksCondition).Interior.ColorIndex = 19 'yellow
+        infoset.Value = ""
+    Else
+        infoset.Value = Left(Sheets("Technical Summary").Cells(264, k * 2 + 3), InStr(Sheets("Technical Summary").Cells(264, k * 2 + 3), " / ")) & " " & Sheets("Technical Summary").Cells(264, k * 2 + 2)
+        infoset.Interior.ColorIndex = 35 'green
+        infoset.FormatConditions.Add(xlCellValue, xlNotEqual, Left(Sheets("Technical Summary").Cells(264, k * 2 + 3), InStr(Sheets("Technical Summary").Cells(264, k * 2 + 3), " / ")) & " " & Sheets("Technical Summary").Cells(264, k * 2 + 2)).Interior.ColorIndex = 34 'blue
+    End If
+    
+        'Drawing No
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 19), 29)
+        Call PastInfo2(infoset)
+
+        ''HT Snub
+        'Dia & Face Width
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 18), 26)
+        Set infoget = Sheets("Technical Summary").Cells(268, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+    
+        'QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 18), 27)
+        Set infoget = Sheets("Technical Summary").Cells(267, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+  
+        'Lagging
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 18), 28)
+        Set infoget = Sheets("Technical Summary").Cells(272, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+    If infoget = "-" Or infoget = "" Then
+        infoset.Interior.ColorIndex = 40 'orange
+        infoset.FormatConditions.Add(xlBlanksCondition).Interior.ColorIndex = 19 'yellow
+        infoset.Value = ""
+    Else
+        infoset.Value = Left(Sheets("Technical Summary").Cells(272, k * 2 + 3), InStr(Sheets("Technical Summary").Cells(272, k * 2 + 3), " / ")) & " " & Sheets("Technical Summary").Cells(272, k * 2 + 2)
+        infoset.Interior.ColorIndex = 35 'green
+        infoset.FormatConditions.Add(xlCellValue, xlNotEqual, Left(Sheets("Technical Summary").Cells(272, k * 2 + 3), InStr(Sheets("Technical Summary").Cells(272, k * 2 + 3), " / ")) & " " & Sheets("Technical Summary").Cells(272, k * 2 + 2)).Interior.ColorIndex = 34 'blue
+    End If
+  
+        'Drawing No
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 18), 29)
+        Call PastInfo2(infoset)
+
+        ''Custom #1
+        'Dia & Face Width
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 17), 26)
+        Set infoget = Sheets("Technical Summary").Cells(276, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 17), 27)
+        Set infoget = Sheets("Technical Summary").Cells(275, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Lagging
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 17), 28)
+        Set infoget = Sheets("Technical Summary").Cells(280, k * 2 + 3)
+    If infoget = "-" Or infoget = "" Then
+        infoset.Interior.ColorIndex = 40 'orange
+        infoset.FormatConditions.Add(xlBlanksCondition).Interior.ColorIndex = 19 'yellow
+        infoset.Value = ""
+    Else
+        infoset.Value = Left(Sheets("Technical Summary").Cells(280, k * 2 + 3), InStr(Sheets("Technical Summary").Cells(280, k * 2 + 3), " / ")) & " " & Sheets("Technical Summary").Cells(280, k * 2 + 2)
+        infoset.Interior.ColorIndex = 35 'green
+        infoset.FormatConditions.Add(xlCellValue, xlNotEqual, Left(Sheets("Technical Summary").Cells(280, k * 2 + 3), InStr(Sheets("Technical Summary").Cells(280, k * 2 + 3), " / ")) & " " & Sheets("Technical Summary").Cells(280, k * 2 + 2)).Interior.ColorIndex = 34 'blue
+    End If
+
+        'Drawing No
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 17), 29)
+        Call PastInfo2(infoset)
+        
+        ''Custom #2
+        'Dia & Face Width
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 16), 26)
+        Set infoget = Sheets("Technical Summary").Cells(284, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 16), 27)
+        Set infoget = Sheets("Technical Summary").Cells(283, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+ 
+        'Lagging
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 16), 28)
+        Set infoget = Sheets("Technical Summary").Cells(288, k * 2 + 3)
+    If infoget = "-" Then
+        infoset.Interior.ColorIndex = 40 'orange
+        infoset.FormatConditions.Add(xlBlanksCondition).Interior.ColorIndex = 19 'yellow
+        infoset.Value = ""
+    Else
+        infoset.Value = Left(Sheets("Technical Summary").Cells(288, k * 2 + 3), InStr(Sheets("Technical Summary").Cells(288, k * 2 + 3), " / ")) & " " & Sheets("Technical Summary").Cells(288, k * 2 + 2)
+        infoset.Interior.ColorIndex = 35 'green
+        infoset.FormatConditions.Add(xlCellValue, xlNotEqual, Left(Sheets("Technical Summary").Cells(288, k * 2 + 3), InStr(Sheets("Technical Summary").Cells(288, k * 2 + 3), " / ")) & " " & Sheets("Technical Summary").Cells(288, k * 2 + 2)).Interior.ColorIndex = 34 'blue
+    End If
+   
+        'Drawing No
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 16), 29)
+        Call PastInfo2(infoset)
+        
+        ''Custom #3
+        'Dia & Face Width
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 15), 26)
+        Set infoget = Sheets("Technical Summary").Cells(292, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 15), 27)
+        Set infoget = Sheets("Technical Summary").Cells(291, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Lagging
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 15), 28)
+        Set infoget = Sheets("Technical Summary").Cells(296, k * 2 + 3)
+    If infoget = "-" Or infoget = "" Then
+        infoset.Interior.ColorIndex = 40 'orange
+        infoset.FormatConditions.Add(xlBlanksCondition).Interior.ColorIndex = 19 'yellow
+        infoset.Value = ""
+    Else
+        infoset.Value = Left(Sheets("Technical Summary").Cells(296, k * 2 + 3), InStr(Sheets("Technical Summary").Cells(296, k * 2 + 3), " / ")) & " " & Sheets("Technical Summary").Cells(296, k * 2 + 2)
+        infoset.Interior.ColorIndex = 35 'green
+        infoset.FormatConditions.Add(xlCellValue, xlNotEqual, Left(Sheets("Technical Summary").Cells(296, k * 2 + 3), InStr(Sheets("Technical Summary").Cells(296, k * 2 + 3), " / ")) & " " & Sheets("Technical Summary").Cells(296, k * 2 + 2)).Interior.ColorIndex = 34 'blue
+    End If
+
+        'Drawing No
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 15), 29)
+        Call PastInfo2(infoset)
+        
+        ''Custom #4
+        'Dia & Face Width
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 14), 26)
+        Set infoget = Sheets("Technical Summary").Cells(300, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 14), 27)
+        Set infoget = Sheets("Technical Summary").Cells(299, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Lagging
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 14), 28)
+        Set infoget = Sheets("Technical Summary").Cells(304, k * 2 + 3)
+    If infoget = "-" Or infoget = "" Then
+        infoset.Interior.ColorIndex = 40 'orange
+        infoset.FormatConditions.Add(xlBlanksCondition).Interior.ColorIndex = 19 'yellow
+        infoset.Value = ""
+    Else
+        infoset.Value = Left(Sheets("Technical Summary").Cells(304, k * 2 + 3), InStr(Sheets("Technical Summary").Cells(304, k * 2 + 3), " / ")) & " " & Sheets("Technical Summary").Cells(304, k * 2 + 2)
+        infoset.Interior.ColorIndex = 35 'green
+        infoset.FormatConditions.Add(xlCellValue, xlNotEqual, Left(Sheets("Technical Summary").Cells(304, k * 2 + 3), InStr(Sheets("Technical Summary").Cells(304, k * 2 + 3), " / ")) & " " & Sheets("Technical Summary").Cells(304, k * 2 + 2)).Interior.ColorIndex = 34 'blue
+    End If
+
+        'Drawing No
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 14), 29)
+        Call PastInfo2(infoset)
+        
+        ''Custom #5
+        'Dia & Face Width
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 13), 26)
+        Set infoget = Sheets("Technical Summary").Cells(308, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 13), 27)
+        Set infoget = Sheets("Technical Summary").Cells(307, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'Lagging
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 13), 28)
+        Set infoget = Sheets("Technical Summary").Cells(312, k * 2 + 3)
+    If infoget = "-" Or infoget = "" Then
+        infoset.Interior.ColorIndex = 40 'orange
+        infoset.FormatConditions.Add(xlBlanksCondition).Interior.ColorIndex = 19 'yellow
+        infoset.Value = ""
+    Else
+        infoset.Value = Left(Sheets("Technical Summary").Cells(312, k * 2 + 3), InStr(Sheets("Technical Summary").Cells(312, k * 2 + 3), " / ")) & " " & Sheets("Technical Summary").Cells(312, k * 2 + 2)
+        infoset.Interior.ColorIndex = 35 'green
+        infoset.FormatConditions.Add(xlCellValue, xlNotEqual, Left(Sheets("Technical Summary").Cells(312, k * 2 + 3), InStr(Sheets("Technical Summary").Cells(312, k * 2 + 3), " / ")) & " " & Sheets("Technical Summary").Cells(312, k * 2 + 2)).Interior.ColorIndex = 34 'blue
+    End If
+
+        'Drawing No
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 13), 29)
+        Call PastInfo2(infoset)
+
+        ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+        'Pulley & Shuttle Bearings
+        
+        'Item 18 - Floating
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 9), 25)
+        Call PastInfo2(infoset)
+
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 9), 27)
+        Call PastInfo2(infoset)
+
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 9), 28)
+        Call PastInfo2(infoset)
+        
+        'Item 19 - FIXED
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 8), 25)
+        Call PastInfo2(infoset)
+        
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 8), 27)
+        Call PastInfo2(infoset)
+        
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 8), 28)
+        Call PastInfo2(infoset)
+
+        'Item 20 - Floating
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 7), 25)
+        Call PastInfo2(infoset)
+
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 7), 27)
+        Call PastInfo2(infoset)
+        
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 7), 28)
+        Call PastInfo2(infoset)
+        
+        'Item 21 - Fixed
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 6), 25)
+        Call PastInfo2(infoset)
+    
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 6), 27)
+        Call PastInfo2(infoset)
+        
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 6), 28)
+        Call PastInfo2(infoset)
+
+        ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+        'Sheaves & Winches
+        
+        'Sheaves Dimension
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 1), 26)
+        Call PastInfo2(infoset)
+        
+        'Winches Dimension
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 + 1), 26)
+        Set infoget = Sheets("Technical Summary").Cells(122, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+      
+        'Sheaves QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 1), 27)
+        Set infoget = Sheets("Technical Summary").Cells(124, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+    
+        'Winches QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 + 1), 27)
+        Set infoget = Sheets("Technical Summary").Cells(122, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+ 
+        'Sheaves Drawing No.
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 1), 28)
+        Call PastInfo2(infoset)
+        
+        'Winches Drawing No.
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 + 1), 28)
+        Call PastInfo2(infoset)
+     
+        ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+        'Idlers
+        
+        ''Troughing
+        'Troughing Angle
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 23), 32)
+        Set infoget = Sheets("Technical Summary").Cells(76, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+ 
+        'No. Rolls
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 23), 33)
+        Set infoget = Sheets("Technical Summary").Cells(76, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+       
+        'QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 23), 34)
+        Set infoget = Sheets("Technical Summary").Cells(79, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+
+        'Drawing No
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 23), 35)
+        Call PastInfo2(infoset)
+        
+        ''V-Return
+        'Troughing Angle
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 22), 32)
+        Set infoget = Sheets("Technical Summary").Cells(82, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+    
+        'No. Rolls
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 22), 33)
+        Set infoget = Sheets("Technical Summary").Cells(82, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+
+        'QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 22), 34)
+        Set infoget = Sheets("Technical Summary").Cells(85, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+  
+        'Drawing No
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 22), 35)
+        Call PastInfo2(infoset)
+        
+        ''Impact
+        'Troughing Angle
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 21), 32)
+        Set infoget = Sheets("Technical Summary").Cells(88, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+     
+        'No. Rolls
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 21), 33)
+        Set infoget = Sheets("Technical Summary").Cells(88, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+     
+        'QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 21), 34)
+        Set infoget = Sheets("Technical Summary").Cells(91, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+      
+        'Drawing No
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 21), 35)
+        Call PastInfo2(infoset)
+        
+        ''Transition
+        'Troughing Angle
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 20), 32)
+        Set infoget = Sheets("Technical Summary").Cells(94, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+      
+        'No. Rolls
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 20), 33)
+        Set infoget = Sheets("Technical Summary").Cells(94, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+
+        
+        'QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 20), 34)
+        Set infoget = Sheets("Technical Summary").Cells(97, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+
+        'Drawing No
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 20), 35)
+        Call PastInfo2(infoset)
+        
+        ''Flat return
+        'Troughing Angle
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 19), 32)
+        Set infoget = Sheets("Technical Summary").Cells(100, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'No. Rolls
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 19), 33)
+        Set infoget = Sheets("Technical Summary").Cells(100, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+
+        'QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 19), 34)
+        Set infoget = Sheets("Technical Summary").Cells(103, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+
+        'Drawing No
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 19), 35)
+        Call PastInfo2(infoset)
+        
+        ''Custom #1
+        'Troughing Angle
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 18), 32)
+        Set infoget = Sheets("Technical Summary").Cells(106, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'No. Rolls
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 18), 33)
+        Set infoget = Sheets("Technical Summary").Cells(106, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+
+        'QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 18), 34)
+        Set infoget = Sheets("Technical Summary").Cells(109, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+
+        'Drawing No
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 18), 35)
+        Call PastInfo2(infoset)
+       
+        ''Custom #2
+        'Troughing Angle
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 17), 32)
+        Set infoget = Sheets("Technical Summary").Cells(112, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'No. Rolls
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 17), 33)
+        Set infoget = Sheets("Technical Summary").Cells(112, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+ 
+        'QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 17), 34)
+        Set infoget = Sheets("Technical Summary").Cells(115, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+  
+        'Drawing No
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 17), 35)
+        Call PastInfo2(infoset)
+        
+        ''Custom #3
+        'Troughing Angle
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 16), 32)
+        Set infoget = Sheets("Technical Summary").Cells(118, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'No. Rolls
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 16), 33)
+        Set infoget = Sheets("Technical Summary").Cells(118, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+ 
+        'QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 16), 34)
+        Set infoget = Sheets("Technical Summary").Cells(121, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+  
+        'Drawing No
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 16), 35)
+        Call PastInfo2(infoset)
+        
+        ''Custom #4
+        'Troughing Angle
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 15), 32)
+        Set infoget = Sheets("Technical Summary").Cells(124, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'No. Rolls
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 15), 33)
+        Set infoget = Sheets("Technical Summary").Cells(124, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+ 
+        'QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 15), 34)
+        Set infoget = Sheets("Technical Summary").Cells(127, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+  
+        'Drawing No
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 15), 35)
+        Call PastInfo2(infoset)
+        
+        ''Custom #5
+        'Troughing Angle
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 14), 32)
+        Set infoget = Sheets("Technical Summary").Cells(130, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'No. Rolls
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 14), 33)
+        Set infoget = Sheets("Technical Summary").Cells(130, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+ 
+        'QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 14), 34)
+        Set infoget = Sheets("Technical Summary").Cells(133, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+  
+        'Drawing No
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 14), 35)
+        Call PastInfo2(infoset)
+        
+        ''Custom #6
+        'Troughing Angle
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 13), 32)
+        Set infoget = Sheets("Technical Summary").Cells(136, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'No. Rolls
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 13), 33)
+        Set infoget = Sheets("Technical Summary").Cells(136, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+ 
+        'QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 13), 34)
+        Set infoget = Sheets("Technical Summary").Cells(139, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+  
+        'Drawing No
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 13), 35)
+        Call PastInfo2(infoset)
+        
+        ''Custom #7
+        'Troughing Angle
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 12), 32)
+        Set infoget = Sheets("Technical Summary").Cells(142, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'No. Rolls
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 12), 33)
+        Set infoget = Sheets("Technical Summary").Cells(142, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+ 
+        'QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 12), 34)
+        Set infoget = Sheets("Technical Summary").Cells(145, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+  
+        'Drawing No
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 12), 35)
+        Call PastInfo2(infoset)
+        
+        ''Custom #8
+        'Troughing Angle
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 11), 32)
+        Set infoget = Sheets("Technical Summary").Cells(148, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'No. Rolls
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 11), 33)
+        Set infoget = Sheets("Technical Summary").Cells(148, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+ 
+        'QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 11), 34)
+        Set infoget = Sheets("Technical Summary").Cells(151, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+  
+        'Drawing No
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 11), 35)
+        Call PastInfo2(infoset)
+        
+        ''Custom #9
+        'Troughing Angle
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 10), 32)
+        Set infoget = Sheets("Technical Summary").Cells(154, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'No. Rolls
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 10), 33)
+        Set infoget = Sheets("Technical Summary").Cells(154, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+ 
+        'QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 10), 34)
+        Set infoget = Sheets("Technical Summary").Cells(157, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+  
+        'Drawing No
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 10), 35)
+        Call PastInfo2(infoset)
+        
+        ''Custom #10
+        'Troughing Angle
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 9), 32)
+        Set infoget = Sheets("Technical Summary").Cells(160, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'No. Rolls
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 9), 33)
+        Set infoget = Sheets("Technical Summary").Cells(160, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+ 
+        'QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 9), 34)
+        Set infoget = Sheets("Technical Summary").Cells(163, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+  
+        'Drawing No
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 9), 35)
+        Call PastInfo2(infoset)
+        
+        ''Custom #11
+        'Troughing Angle
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 8), 32)
+        Set infoget = Sheets("Technical Summary").Cells(166, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'No. Rolls
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 8), 33)
+        Set infoget = Sheets("Technical Summary").Cells(166, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+ 
+        'QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 8), 34)
+        Set infoget = Sheets("Technical Summary").Cells(169, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+  
+        'Drawing No
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 8), 35)
+        Call PastInfo2(infoset)
+        
+        ''Custom #12
+        'Troughing Angle
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 7), 32)
+        Set infoget = Sheets("Technical Summary").Cells(172, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'No. Rolls
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 7), 33)
+        Set infoget = Sheets("Technical Summary").Cells(172, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+ 
+        'QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 7), 34)
+        Set infoget = Sheets("Technical Summary").Cells(175, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+  
+        'Drawing No
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 7), 35)
+        Call PastInfo2(infoset)
+        
+        ''Custom #13
+        'Troughing Angle
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 6), 32)
+        Set infoget = Sheets("Technical Summary").Cells(178, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'No. Rolls
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 6), 33)
+        Set infoget = Sheets("Technical Summary").Cells(178, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+ 
+        'QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 6), 34)
+        Set infoget = Sheets("Technical Summary").Cells(181, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+  
+        'Drawing No
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 6), 35)
+        Call PastInfo2(infoset)
+        
+        ''Custom #14
+        'Troughing Angle
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 5), 32)
+        Set infoget = Sheets("Technical Summary").Cells(184, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'No. Rolls
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 5), 33)
+        Set infoget = Sheets("Technical Summary").Cells(184, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+ 
+        'QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 5), 34)
+        Set infoget = Sheets("Technical Summary").Cells(187, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+  
+        'Drawing No
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 5), 35)
+        Call PastInfo2(infoset)
+        
+        ''Custom #15
+        'Troughing Angle
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 4), 32)
+        Set infoget = Sheets("Technical Summary").Cells(190, k * 2 + 2)
+        Call PastInfo(infoset, infoget)
+
+        'No. Rolls
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 4), 33)
+        Set infoget = Sheets("Technical Summary").Cells(190, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+ 
+        'QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 4), 34)
+        Set infoget = Sheets("Technical Summary").Cells(193, k * 2 + 3)
+        Call PastInfo(infoset, infoget)
+  
+        'Drawing No
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 4), 35)
+        Call PastInfo2(infoset)
+        
+        ''Wind Guards
+        'Troughing Angle
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 3), 32)
+        Call PastInfo2(infoset)
+        
+        'No. Rolls
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 3), 33)
+        Call PastInfo2(infoset)
+        
+        'QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 3), 34)
+        Call PastInfo2(infoset)
+        
+        'Drawing No
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 3), 35)
+        Call PastInfo2(infoset)
+        
+        ''Hold Down Roller
+        'Troughing Angle
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 2), 32)
+        Call PastInfo2(infoset)
+        
+        'No. Rolls
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 2), 33)
+        Call PastInfo2(infoset)
+        
+        'QTY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 2), 34)
+        Call PastInfo2(infoset)
+        
+        'Drawing No
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 2), 35)
+        Call PastInfo2(infoset)
+        
+        'Miscellaneous
+        'PULL WIRE SWITCH
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 24), 40)
+        Call PastInfo2(infoset)
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 24), 41)
+        Call PastInfo2(infoset)
+    
+        'BELT DRIFT SWITCH
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 23), 40)
+        Call PastInfo2(infoset)
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 23), 41)
+        Call PastInfo2(infoset)
+  
+        'SPEED ENCODER
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 22), 40)
+        Call PastInfo2(infoset)
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 22), 41)
+        Call PastInfo2(infoset)
+ 
+        'BLOCKED CHUTE SWITCH
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 21), 40)
+        Call PastInfo2(infoset)
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 21), 41)
+        Call PastInfo2(infoset)
+
+        'METAL DETECTOR
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 20), 40)
+        Call PastInfo2(infoset)
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 20), 41)
+        Call PastInfo2(infoset)
+   
+        'MAGNET
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 19), 40)
+        Call PastInfo2(infoset)
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 19), 41)
+        Call PastInfo2(infoset)
+   
+        'WEIGHTOMETER
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 18), 40)
+        Call PastInfo2(infoset)
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 18), 41)
+        Call PastInfo2(infoset)
+
+        'BELT RIP DETECTOR (Tail Pulley)
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 17), 40)
+        Call PastInfo2(infoset)
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 17), 41)
+        Call PastInfo2(infoset)
+     
+        'BELT RIP DETECTOR (Loading)
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 16), 40)
+        Call PastInfo2(infoset)
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 16), 41)
+        Call PastInfo2(infoset)
+
+        'BELT RIP DETECTOR (Pan Type)
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 15), 40)
+        Call PastInfo2(infoset)
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 15), 41)
+        Call PastInfo2(infoset)
+     
+        'ANALYSER
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 14), 40)
+        Call PastInfo2(infoset)
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 14), 41)
+        Call PastInfo2(infoset)
+ 
+        'MOISTURE ANALYSER
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 13), 40)
+        Call PastInfo2(infoset)
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 13), 41)
+        Call PastInfo2(infoset)
+   
+        'PRIMARY SCRAPER
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 12), 40)
+        Call PastInfo2(infoset)
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 12), 41)
+        Call PastInfo2(infoset)
+  
+        'SECONDARY SCRAPER
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 11), 40)
+        Call PastInfo2(infoset)
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 11), 41)
+        Call PastInfo2(infoset)
+
+        'MAGNET Protection
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 10), 40)
+        Call PastInfo2(infoset)
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 10), 41)
+        Call PastInfo2(infoset)
+  
+        'RETURN VEE PLOUGH
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 9), 40)
+        Call PastInfo2(infoset)
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 9), 41)
+        Call PastInfo2(infoset)
+
+        'DUST SUPRESSION SPRAY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 8), 40)
+        Call PastInfo2(infoset)
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 8), 41)
+        Call PastInfo2(infoset)
+    
+        'UNDER SPEED SWITCH
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 7), 40)
+        Call PastInfo2(infoset)
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 7), 41)
+        Call PastInfo2(infoset)
+   
+        'FLAG DROP FRAME
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 6), 40)
+        Call PastInfo2(infoset)
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 6), 41)
+        Call PastInfo2(infoset)
+        
+        'SAMPLE CUTTER
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 5), 40)
+        Call PastInfo2(infoset)
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 5), 41)
+        Call PastInfo2(infoset)
+        
+        'PICKING STATION
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 4), 40)
+        Call PastInfo2(infoset)
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 4), 41)
+        Call PastInfo2(infoset)
+        
+        'SECONDARY SCRAPER SPRAY
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 3), 40)
+        Call PastInfo2(infoset)
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 3), 41)
+        Call PastInfo2(infoset)
+
+        'CONV.SKIRTING SYSTEM
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 2), 40)
+        Call PastInfo2(infoset)
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 2), 41)
+        Call PastInfo2(infoset)
+        
+        'LIMIT SWITCHES
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 1), 40)
+        Call PastInfo2(infoset)
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 1), 41)
+        Call PastInfo2(infoset)
+ 
+        'WIND HOOP
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 0), 40)
+        Call PastInfo2(infoset)
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 - 0), 41)
+        Call PastInfo2(infoset)
+        
+        'TACHOMETER
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 + 1), 40)
+        Call PastInfo2(infoset)
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 + 1), 41)
+        Call PastInfo2(infoset)
+  
+        'Position TRANSDUCER
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 + 2), 40)
+        Call PastInfo2(infoset)
+        Set infoset = Sheets("Drafting Table").Cells((k * 28 + 2), 41)
+        Call PastInfo2(infoset)
+        
+        Rows((k * 28 - 27) & ":" & (k * 28 + 2)).Group
+
+Next k
+
+       
+        
+Application.DisplayAlerts = True
+Application.ScreenUpdating = True
+Application.Calculation = xlCalculationAutomatic
+
+End Sub
+Sub Create_WorkBook_Folder()
+
+Application.DisplayAlerts = False
+Application.ScreenUpdating = False
+Application.Calculation = xlCalculationManual
+
+Worksheets("Technical Summary").Activate
+
+Worksheets("Technical Summary").Activate
+
+'''''Get amount of conveyors
+conveyorCount = 0
+For k = 1 To 60
+    If Not (Cells(5, k * 2).Value = "") Then
+        conveyorCount = conveyorCount + 1
+    End If
+Next k
+
+
+Dim sFolder As String
+    ' Open the select folder prompt
+    With Application.FileDialog(msoFileDialogFolderPicker)
+      .Title = "Select a Folder to where Workbooks must be saved"
+      .ButtonName = "Select"
+        If .Show = -1 Then ' if OK is pressed
+            sFolder = .SelectedItems(1)
+        Else
+            Exit Sub
+        End If
+    End With
+
+Sheets("Drafting Table").Activate
+RowHeighOrginalSheet = Sheets("Drafting Table").Rows(2).RowHeight
+
+Dim WB As Workbook
+
+For k = 1 To conveyorCount
+
+Dim newWB As Workbook, currentWB As Workbook
+Dim newS As Worksheet, currentS As Worksheet
+
+
+
+'Copy the data you need
+'Set currentWB = ThisWorkbook
+'Set currentS = currentWB.Sheets("Drafting Table")
+Sheets("Drafting Table").Range("A" & (k * 28 - 27) & ":AO" & (k * 28 + 2)).Select
+Selection.Copy
+
+'Create a new file that will receive the data
+Set newWB = Workbooks.Add
+    With newWB
+        Set newS = newWB.Sheets("Sheet1")
+        newS.Range("A1").Select
+        ActiveSheet.Paste
+               
+        With newS.Range("A1")
+        .PasteSpecial xlAll
+        .PasteSpecial xlPasteColumnWidths
+        .PasteSpecial xlFormats
+        End With
+        
+        'Range("1:29").RowHeight = RowHeighOrginalSheet
+        'Rows(5).RowHeight = RowHeighOrginalSheet * 2
+        Application.CutCopyMode = False
+        ActiveSheet.Cells.FormatConditions.Delete
+        ActiveSheet.Cells.Interior.ColorIndex = 2 'white
+        ActiveSheet.Protect Password:="IronBridge"
+        
+        'Save in CSV
+        Application.DisplayAlerts = False
+        .SaveAs Filename:=sFolder & "\" & k & "_" & newS.Range("A1").Value & ".xlsx"
+        Application.DisplayAlerts = False
+        Workbooks(k & "_" & newS.Range("A1").Value & ".xlsx").Close
+    End With
+
+Next k
+
+MsgBox (k - 1) & " Summary Sheets have been saved at " & sFolder, vbOKOnly
+
+Application.DisplayAlerts = True
+Application.ScreenUpdating = True
+Application.Calculation = xlCalculationAutomatic
+
+Worksheets("Project Setup").Activate
+
+End Sub
+

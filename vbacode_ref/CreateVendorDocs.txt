@@ -1,0 +1,826 @@
+Attribute VB_Name = "CreateVendorDocs"
+Sub selectAll()
+Dim cbValue As Long
+    cbValue = ActiveSheet.Shapes("Check Box 8").ControlFormat.Value
+    If cbValue = 1 Then
+        ActiveSheet.Shapes("Check Box 9").ControlFormat.Value = 1    'Project Details
+        ActiveSheet.Shapes("Check Box 15").ControlFormat.Value = 1   'Load List
+        ActiveSheet.Shapes("Check Box 29").ControlFormat.Value = 1   'Technical Summary
+        ActiveSheet.Shapes("Check Box 16").ControlFormat.Value = 1   'Belting Datasheet
+        ActiveSheet.Shapes("Check Box 17").ControlFormat.Value = 1   'Pulley Datasheet
+        ActiveSheet.Shapes("Check Box 18").ControlFormat.Value = 1   'Idlers Datasheet
+        ActiveSheet.Shapes("Check Box 19").ControlFormat.Value = 1   'Drives Datasheet
+        ActiveSheet.Shapes("Check Box 20").ControlFormat.Value = 1   'Belt Cleaners Datasheet
+        ActiveSheet.Shapes("Check Box 21").ControlFormat.Value = 1   'Take-Up Datasheet
+        ActiveSheet.Shapes("Check Box 23").ControlFormat.Value = 1   'Skirting Datasheet
+        ActiveSheet.Shapes("Check Box 22").ControlFormat.Value = 1   'Ex-Holdback Datasheet
+    End If
+    
+    If cbValue = -4146 Then
+        ActiveSheet.Shapes("Check Box 9").ControlFormat.Value = -4146   'Project Details
+        ActiveSheet.Shapes("Check Box 15").ControlFormat.Value = -4146  'Load List
+        ActiveSheet.Shapes("Check Box 29").ControlFormat.Value = -4146  'Technical Summary
+        ActiveSheet.Shapes("Check Box 16").ControlFormat.Value = -4146  'Belting Datasheet
+        ActiveSheet.Shapes("Check Box 17").ControlFormat.Value = -4146  'Pulley Datasheet
+        ActiveSheet.Shapes("Check Box 18").ControlFormat.Value = -4146  'Idlers Datasheet
+        ActiveSheet.Shapes("Check Box 19").ControlFormat.Value = -4146  'Drives Datasheet
+        ActiveSheet.Shapes("Check Box 20").ControlFormat.Value = -4146  'Belt Cleaners Datasheet
+        ActiveSheet.Shapes("Check Box 21").ControlFormat.Value = -4146  'Take-Up Datasheet
+        ActiveSheet.Shapes("Check Box 23").ControlFormat.Value = -4146  'Skirting Datasheet
+        ActiveSheet.Shapes("Check Box 22").ControlFormat.Value = -4146  'Ex-Holdback Datasheet
+    End If
+    
+End Sub
+
+Sub CheckProjectDetails()
+
+Dim cbValue As Long
+    cbValue = ActiveSheet.Shapes("Check Box 9").ControlFormat.Value
+        
+    If cbValue = -4146 Then
+        ActiveSheet.Shapes("Check Box 8").ControlFormat.Value = -4146   'Select All Checkbox uncheck
+    End If
+    
+    If ActiveSheet.Shapes("Check Box 9").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 15").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 29").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 16").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 17").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 18").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 19").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 20").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 21").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 23").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 22").ControlFormat.Value = 1 Then
+        ActiveSheet.Shapes("Check Box 8").ControlFormat.Value = 1   'Select All Checkbox check
+    End If
+    
+End Sub
+
+Sub CheckLoadList()
+
+Dim cbValue As Long
+    cbValue = ActiveSheet.Shapes("Check Box 15").ControlFormat.Value
+        
+    If cbValue = -4146 Then
+        ActiveSheet.Shapes("Check Box 8").ControlFormat.Value = -4146   'Select All Checkbox uncheck
+    End If
+    
+    If ActiveSheet.Shapes("Check Box 9").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 15").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 29").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 16").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 17").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 18").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 19").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 20").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 21").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 23").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 22").ControlFormat.Value = 1 Then
+        ActiveSheet.Shapes("Check Box 8").ControlFormat.Value = 1   'Select All Checkbox check
+    End If
+    
+End Sub
+
+Sub CheckTechnicalSum()
+
+Dim cbValue As Long
+    cbValue = ActiveSheet.Shapes("Check Box 29").ControlFormat.Value
+        
+    If cbValue = -4146 Then
+        ActiveSheet.Shapes("Check Box 8").ControlFormat.Value = -4146   'Select All Checkbox uncheck
+    End If
+    
+    If ActiveSheet.Shapes("Check Box 9").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 15").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 29").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 16").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 17").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 18").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 19").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 20").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 21").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 23").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 22").ControlFormat.Value = 1 Then
+        ActiveSheet.Shapes("Check Box 8").ControlFormat.Value = 1   'Select All Checkbox check
+    End If
+    
+End Sub
+
+Sub CheckBelting()
+
+Dim cbValue As Long
+    cbValue = ActiveSheet.Shapes("Check Box 16").ControlFormat.Value
+        
+    If cbValue = -4146 Then
+        ActiveSheet.Shapes("Check Box 8").ControlFormat.Value = -4146   'Select All Checkbox uncheck
+    End If
+    
+    If ActiveSheet.Shapes("Check Box 9").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 15").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 29").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 16").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 17").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 18").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 19").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 20").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 21").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 23").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 22").ControlFormat.Value = 1 Then
+        ActiveSheet.Shapes("Check Box 8").ControlFormat.Value = 1   'Select All Checkbox check
+    End If
+    
+End Sub
+Sub CheckPulley()
+
+Dim cbValue As Long
+    cbValue = ActiveSheet.Shapes("Check Box 17").ControlFormat.Value
+        
+    If cbValue = -4146 Then
+        ActiveSheet.Shapes("Check Box 8").ControlFormat.Value = -4146   'Select All Checkbox uncheck
+    End If
+    
+    If ActiveSheet.Shapes("Check Box 9").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 15").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 29").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 16").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 17").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 18").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 19").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 20").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 21").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 23").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 22").ControlFormat.Value = 1 Then
+        ActiveSheet.Shapes("Check Box 8").ControlFormat.Value = 1   'Select All Checkbox check
+    End If
+    
+End Sub
+Sub CheckIdler()
+
+Dim cbValue As Long
+    cbValue = ActiveSheet.Shapes("Check Box 18").ControlFormat.Value
+        
+    If cbValue = -4146 Then
+        ActiveSheet.Shapes("Check Box 8").ControlFormat.Value = -4146   'Select All Checkbox uncheck
+    End If
+    
+    If ActiveSheet.Shapes("Check Box 9").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 15").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 29").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 16").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 17").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 18").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 19").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 20").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 21").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 23").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 22").ControlFormat.Value = 1 Then
+        ActiveSheet.Shapes("Check Box 8").ControlFormat.Value = 1   'Select All Checkbox check
+    End If
+    
+End Sub
+Sub CheckDrive()
+
+Dim cbValue As Long
+    cbValue = ActiveSheet.Shapes("Check Box 19").ControlFormat.Value
+        
+    If cbValue = -4146 Then
+        ActiveSheet.Shapes("Check Box 8").ControlFormat.Value = -4146   'Select All Checkbox uncheck
+    End If
+    
+    If ActiveSheet.Shapes("Check Box 9").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 15").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 29").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 16").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 17").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 18").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 19").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 20").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 21").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 23").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 22").ControlFormat.Value = 1 Then
+        ActiveSheet.Shapes("Check Box 8").ControlFormat.Value = 1   'Select All Checkbox check
+    End If
+    
+End Sub
+Sub CheckBeltClean()
+
+Dim cbValue As Long
+    cbValue = ActiveSheet.Shapes("Check Box 20").ControlFormat.Value
+        
+    If cbValue = -4146 Then
+        ActiveSheet.Shapes("Check Box 8").ControlFormat.Value = -4146   'Select All Checkbox uncheck
+    End If
+    
+    If ActiveSheet.Shapes("Check Box 9").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 15").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 29").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 16").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 17").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 18").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 19").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 20").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 21").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 23").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 22").ControlFormat.Value = 1 Then
+        ActiveSheet.Shapes("Check Box 8").ControlFormat.Value = 1   'Select All Checkbox check
+    End If
+    
+End Sub
+Sub CheckTakeUp()
+
+Dim cbValue As Long
+    cbValue = ActiveSheet.Shapes("Check Box 21").ControlFormat.Value
+        
+    If cbValue = -4146 Then
+        ActiveSheet.Shapes("Check Box 8").ControlFormat.Value = -4146   'Select All Checkbox uncheck
+    End If
+    
+    If ActiveSheet.Shapes("Check Box 9").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 15").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 29").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 16").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 17").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 18").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 19").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 20").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 21").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 23").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 22").ControlFormat.Value = 1 Then
+        ActiveSheet.Shapes("Check Box 8").ControlFormat.Value = 1   'Select All Checkbox check
+    End If
+    
+End Sub
+Sub CheckSkirting()
+
+Dim cbValue As Long
+    cbValue = ActiveSheet.Shapes("Check Box 23").ControlFormat.Value
+        
+    If cbValue = -4146 Then
+        ActiveSheet.Shapes("Check Box 8").ControlFormat.Value = -4146   'Select All Checkbox uncheck
+    End If
+    
+    If ActiveSheet.Shapes("Check Box 9").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 15").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 29").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 16").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 17").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 18").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 19").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 20").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 21").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 23").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 22").ControlFormat.Value = 1 Then
+        ActiveSheet.Shapes("Check Box 8").ControlFormat.Value = 1   'Select All Checkbox check
+    End If
+    
+End Sub
+Sub CheckExHolback()
+
+Dim cbValue As Long
+    cbValue = ActiveSheet.Shapes("Check Box 22").ControlFormat.Value
+        
+    If cbValue = -4146 Then
+        ActiveSheet.Shapes("Check Box 8").ControlFormat.Value = -4146   'Select All Checkbox uncheck
+    End If
+    
+    If ActiveSheet.Shapes("Check Box 9").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 15").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 29").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 16").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 17").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 18").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 19").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 20").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 21").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 23").ControlFormat.Value = 1 And ActiveSheet.Shapes("Check Box 22").ControlFormat.Value = 1 Then
+        ActiveSheet.Shapes("Check Box 8").ControlFormat.Value = 1   'Select All Checkbox check
+    End If
+    
+End Sub
+Sub CreateVendorDocs()
+
+Dim PreFileCond As Boolean
+Dim PreTextFile As String
+PreFileCond = False
+PreFileText = ""
+
+    x = MsgBox("Do you want to add the document number at the start of your file name?", vbYesNo + vbQuestion)
+    If x = vbYes Then
+        PreFileCond = True
+    Else
+        PreFileCond = True
+    End If
+    
+    x = MsgBox("Do you want to add text at the end of your file name?", vbYesNo + vbQuestion)
+    If x = vbYes Then
+        postfiletext = " " & InputBox("Do you want to add text at the end of your file name?", "Post File Text", "")
+    Else
+        postfiletext = ""
+    End If
+    
+    'On Error GoTo err
+    Dim fileExplorer As FileDialog
+    Set fileExplorer = Application.FileDialog(msoFileDialogFolderPicker)
+    fileExplorer.Title = "Choose Folder to Save Equiry Sheets"
+    fileExplorer.Filters.Clear
+    fileExplorer.AllowMultiSelect = False                                  'To allow or disable to multi select
+    fileExplorer.InitialFileName = ThisWorkbook.Path                      'Default Path - taking path of where workbook is saved
+    fileExplorer.InitialView = msoFileDialogViewDetails             'Open with details
+
+    With fileExplorer
+        If .Show = -1 Then 'Any file is selected
+            savedirectory = .SelectedItems.Item(1)
+
+Application.DisplayAlerts = False
+Application.ScreenUpdating = False
+Application.Calculation = xlCalculationManual
+
+    Mastersheet = ThisWorkbook.Name
+    
+    '-------------Belting------------------------------------------------------------
+If ActiveSheet.Shapes("Check Box 16").ControlFormat.Value = 1 Then
+
+    If PreFileCond = True Then
+    PreFileText = CStr(Sheets("Project Setup").Range("H10").Value) & " "
+    Else
+    PreFileText = ""
+    End If
+    
+    Sheets("Belting Datasheet").Copy Before:=Sheets(1)
+    ActiveSheet.Name = "Belting"
+    Sheets("Belting").Select
+
+    Range("A1:AM83").Select
+    Range("AM83").Activate
+    Selection.Copy
+    Selection.PasteSpecial Paste:=xlPasteValues, operation:=xlNone, skipblanks _
+        :=False, Transpose:=False
+    Application.CutCopyMode = False
+    
+    'Rev History Sheet
+    Sheets("Default Revision History").Copy Before:=Sheets(1)
+    ActiveSheet.Name = "Revision History"
+    Sheets("Revision History").Select
+    Range("F5").Value = Sheets("Project Setup").Range("F10").Value
+    Range("E44").Value = Sheets("Project Setup").Range("H10").Value & " Rev. " & Sheets("Project Setup").Range("I10").Value
+    
+    Range("A1:H46").Select
+    Range("H46").Activate
+    Selection.Copy
+    Selection.PasteSpecial Paste:=xlPasteValues, operation:=xlNone, skipblanks _
+        :=False, Transpose:=False
+    Application.CutCopyMode = False
+    
+    'Cover Sheet
+    Sheets("Default Cover").Copy Before:=Sheets(1)
+    ActiveSheet.Name = "Cover"
+    Sheets("Cover").Select
+    Range("E6").Value = Sheets("Project Setup").Range("F10").Value
+    Range("A20").Value = Sheets("Project Setup").Range("F10").Value & " Datasheet"
+    Range("H41").Value = Sheets("Project Setup").Range("I10").Value
+    Range("E44").Value = Sheets("Project Setup").Range("H10").Value & " Rev. " & Sheets("Project Setup").Range("I10").Value
+    
+    Range("A1:H46").Select
+    Range("H46").Activate
+    Selection.Copy
+    Selection.PasteSpecial Paste:=xlPasteValues, operation:=xlNone, skipblanks _
+        :=False, Transpose:=False
+    Application.CutCopyMode = False
+    
+    Worksheets(Array("Cover", "Revision History", "Belting")).Move
+    
+With ActiveWorkbook
+        SaveFileSyntax = savedirectory & "\" & PreFileText & "Belting Datasheet" & postfiletext & ".xlsx"
+        ChDir savedirectory
+        ActiveWorkbook.SaveAs Filename:= _
+            SaveFileSyntax, FileFormat:= _
+            xlOpenXMLWorkbook, CreateBackup:=False
+        ActiveWindow.Close
+End With
+
+End If
+
+    '-------------Pulleys------------------------------------------------------------
+If ActiveSheet.Shapes("Check Box 17").ControlFormat.Value = 1 Then
+
+    If PreFileCond = True Then
+    PreFileText = Sheets("Project Setup").Range("H11").Value & " "
+    Else
+    PreFileText = ""
+    End If
+
+    Sheets("Pulleys Datasheet").Copy Before:=Sheets(1)
+    ActiveSheet.Name = "Pulleys"
+    Sheets("Pulleys").Select
+    
+    'Standard Values for detail component section
+    Range("A1:AE740").Select
+    Range("AE740").Activate
+    Selection.Copy
+    Selection.PasteSpecial Paste:=xlPasteValues, operation:=xlNone, skipblanks _
+        :=False, Transpose:=False
+    Application.CutCopyMode = False
+    
+    'Rev History Sheet
+    Sheets("Default Revision History").Copy Before:=Sheets(1)
+    ActiveSheet.Name = "Revision History"
+    Sheets("Revision History").Select
+    Range("F5").Value = Sheets("Project Setup").Range("F11").Value
+    Range("E44").Value = Sheets("Project Setup").Range("H11").Value & " Rev. " & Sheets("Project Setup").Range("I11").Value
+    
+    Range("A1:H46").Select
+    Range("H46").Activate
+    Selection.Copy
+    Selection.PasteSpecial Paste:=xlPasteValues, operation:=xlNone, skipblanks _
+        :=False, Transpose:=False
+    Application.CutCopyMode = False
+    
+    'Cover Sheet
+    Sheets("Default Cover").Copy Before:=Sheets(1)
+    ActiveSheet.Name = "Cover"
+    Sheets("Cover").Select
+    Range("E6").Value = Sheets("Project Setup").Range("F11").Value
+    Range("A20").Value = Sheets("Project Setup").Range("F11").Value & " Datasheet"
+    Range("H41").Value = Sheets("Project Setup").Range("I11").Value
+    Range("E44").Value = Sheets("Project Setup").Range("H11").Value & " Rev. " & Sheets("Project Setup").Range("I11").Value
+    
+    Range("A1:H46").Select
+    Range("H46").Activate
+    Selection.Copy
+    Selection.PasteSpecial Paste:=xlPasteValues, operation:=xlNone, skipblanks _
+        :=False, Transpose:=False
+    Application.CutCopyMode = False
+    
+    Worksheets(Array("Cover", "Revision History", "Pulleys")).Move
+    
+With ActiveWorkbook
+        SaveFileSyntax = savedirectory & "\" & PreFileText & "Pulleys Datasheet" & postfiletext & ".xlsx"
+        ChDir savedirectory
+        ActiveWorkbook.SaveAs Filename:= _
+            SaveFileSyntax, FileFormat:= _
+            xlOpenXMLWorkbook, CreateBackup:=False
+        ActiveWindow.Close
+End With
+ End If
+ 
+    '-------------Idlers------------------------------------------------------------
+If ActiveSheet.Shapes("Check Box 18").ControlFormat.Value = 1 Then
+
+    If PreFileCond = True Then
+    PreFileText = Sheets("Project Setup").Range("H12").Value & " "
+    Else
+    PreFileText = ""
+    End If
+    
+    Sheets("Idlers Datasheet").Copy Before:=Sheets(1)
+    ActiveSheet.Name = "Idlers"
+    Sheets("Idlers").Select
+    
+    'Standard Values for detail component section
+    Range("A1:AH1218").Select
+    Range("AH1218").Activate
+    Selection.Copy
+    Selection.PasteSpecial Paste:=xlPasteValues, operation:=xlNone, skipblanks _
+        :=False, Transpose:=False
+    Application.CutCopyMode = False
+    
+    'Rev History Sheet
+    Sheets("Default Revision History").Copy Before:=Sheets(1)
+    ActiveSheet.Name = "Revision History"
+    Sheets("Revision History").Select
+    Range("F5").Value = Sheets("Project Setup").Range("F12").Value
+    Range("E44").Value = Sheets("Project Setup").Range("H12").Value & " Rev. " & Sheets("Project Setup").Range("I12").Value
+    
+    Range("A1:H46").Select
+    Range("H46").Activate
+    Selection.Copy
+    Selection.PasteSpecial Paste:=xlPasteValues, operation:=xlNone, skipblanks _
+        :=False, Transpose:=False
+    Application.CutCopyMode = False
+    
+    'Cover Sheet
+    Sheets("Default Cover").Copy Before:=Sheets(1)
+    ActiveSheet.Name = "Cover"
+    Sheets("Cover").Select
+    Range("E6").Value = Sheets("Project Setup").Range("F12").Value
+    Range("A20").Value = Sheets("Project Setup").Range("F12").Value & " Datasheet"
+    Range("H41").Value = Sheets("Project Setup").Range("I12").Value
+    Range("E44").Value = Sheets("Project Setup").Range("H12").Value & " Rev. " & Sheets("Project Setup").Range("I12").Value
+    
+    Range("A1:H46").Select
+    Range("H46").Activate
+    Selection.Copy
+    Selection.PasteSpecial Paste:=xlPasteValues, operation:=xlNone, skipblanks _
+        :=False, Transpose:=False
+    Application.CutCopyMode = False
+    
+    Worksheets(Array("Cover", "Revision History", "Idlers")).Move
+    
+With ActiveWorkbook
+        SaveFileSyntax = savedirectory & "\" & PreFileText & "Idlers Datasheet" & postfiletext & ".xlsx"
+        ChDir savedirectory
+        ActiveWorkbook.SaveAs Filename:= _
+            SaveFileSyntax, FileFormat:= _
+            xlOpenXMLWorkbook, CreateBackup:=False
+        ActiveWindow.Close
+End With
+End If
+    '-------------Drives------------------------------------------------------------
+If ActiveSheet.Shapes("Check Box 19").ControlFormat.Value = 1 Then
+    
+    If PreFileCond = True Then
+    PreFileText = Sheets("Project Setup").Range("H13").Value & " "
+    Else
+    PreFileText = ""
+    End If
+    
+    Sheets("Drives Datasheet").Copy Before:=Sheets(1)
+    ActiveSheet.Name = "Drives"
+    Sheets("Drives").Select
+    
+    'Standard Values for detail component section
+    Range("A1:DT73").Select
+    Range("DT73").Activate
+    Selection.Copy
+    Selection.PasteSpecial Paste:=xlPasteValues, operation:=xlNone, skipblanks _
+        :=False, Transpose:=False
+    Application.CutCopyMode = False
+    
+    'Rev History Sheet
+    Sheets("Default Revision History").Copy Before:=Sheets(1)
+    ActiveSheet.Name = "Revision History"
+    Sheets("Revision History").Select
+    Range("F5").Value = Sheets("Project Setup").Range("F13").Value
+    Range("E44").Value = Sheets("Project Setup").Range("H13").Value & " Rev. " & Sheets("Project Setup").Range("I13").Value
+    
+    Range("A1:H46").Select
+    Range("H46").Activate
+    Selection.Copy
+    Selection.PasteSpecial Paste:=xlPasteValues, operation:=xlNone, skipblanks _
+        :=False, Transpose:=False
+    Application.CutCopyMode = False
+    
+    'Cover Sheet
+    Sheets("Default Cover").Copy Before:=Sheets(1)
+    ActiveSheet.Name = "Cover"
+    Sheets("Cover").Select
+    Range("E6").Value = Sheets("Project Setup").Range("F13").Value
+    Range("A20").Value = Sheets("Project Setup").Range("F13").Value & " Datasheet"
+    Range("H41").Value = Sheets("Project Setup").Range("I13").Value
+    Range("E44").Value = Sheets("Project Setup").Range("H13").Value & " Rev. " & Sheets("Project Setup").Range("I10").Value
+    
+    Range("A1:H46").Select
+    Range("H46").Activate
+    Selection.Copy
+    Selection.PasteSpecial Paste:=xlPasteValues, operation:=xlNone, skipblanks _
+        :=False, Transpose:=False
+    Application.CutCopyMode = False
+    
+    Worksheets(Array("Cover", "Revision History", "Drives")).Move
+    
+With ActiveWorkbook
+        SaveFileSyntax = savedirectory & "\" & PreFileText & "Drives Datasheet" & postfiletext & ".xlsx"
+        ChDir savedirectory
+        ActiveWorkbook.SaveAs Filename:= _
+            SaveFileSyntax, FileFormat:= _
+            xlOpenXMLWorkbook, CreateBackup:=False
+        ActiveWindow.Close
+End With
+ End If
+ 
+    '-------------Belt Cleaners------------------------------------------------------------
+If ActiveSheet.Shapes("Check Box 20").ControlFormat.Value = 1 Then
+
+    If PreFileCond = True Then
+    PreFileText = Sheets("Project Setup").Range("H14").Value & " "
+    Else
+    PreFileText = ""
+    End If
+
+    Sheets("Belt Cleaners Datasheet").Copy Before:=Sheets(1)
+    ActiveSheet.Name = "Belt Cleaners"
+    Sheets("Belt Cleaners").Select
+    
+    'Standard Values for detail component section
+    Range("A1:AG81").Select
+    Range("AG81").Activate
+    Selection.Copy
+    Selection.PasteSpecial Paste:=xlPasteValues, operation:=xlNone, skipblanks _
+        :=False, Transpose:=False
+    Application.CutCopyMode = False
+    
+    'Rev History Sheet
+    Sheets("Default Revision History").Copy Before:=Sheets(1)
+    ActiveSheet.Name = "Revision History"
+    Sheets("Revision History").Select
+    Range("F5").Value = Sheets("Project Setup").Range("F14").Value
+    Range("E44").Value = Sheets("Project Setup").Range("H14").Value & " Rev. " & Sheets("Project Setup").Range("I14").Value
+    
+    Range("A1:H46").Select
+    Range("H46").Activate
+    Selection.Copy
+    Selection.PasteSpecial Paste:=xlPasteValues, operation:=xlNone, skipblanks _
+        :=False, Transpose:=False
+    Application.CutCopyMode = False
+    
+    'Cover Sheet
+    Sheets("Default Cover").Copy Before:=Sheets(1)
+    ActiveSheet.Name = "Cover"
+    Sheets("Cover").Select
+    Range("E6").Value = Sheets("Project Setup").Range("F14").Value
+    Range("A20").Value = Sheets("Project Setup").Range("F14").Value & " Datasheet"
+    Range("H41").Value = Sheets("Project Setup").Range("I14").Value
+    Range("E44").Value = Sheets("Project Setup").Range("H14").Value & " Rev. " & Sheets("Project Setup").Range("I14").Value
+    
+    Range("A1:H46").Select
+    Range("H46").Activate
+    Selection.Copy
+    Selection.PasteSpecial Paste:=xlPasteValues, operation:=xlNone, skipblanks _
+        :=False, Transpose:=False
+    Application.CutCopyMode = False
+    
+    Worksheets(Array("Cover", "Revision History", "Belt Cleaners")).Move
+    
+With ActiveWorkbook
+        SaveFileSyntax = savedirectory & "\" & PreFileText & "Belt Cleaners Datasheet" & postfiletext & ".xlsx"
+        ChDir savedirectory
+        ActiveWorkbook.SaveAs Filename:= _
+            SaveFileSyntax, FileFormat:= _
+            xlOpenXMLWorkbook, CreateBackup:=False
+        ActiveWindow.Close
+End With
+End If
+
+    '-------------Ex-Holdback------------------------------------------------------------
+ If ActiveSheet.Shapes("Check Box 22").ControlFormat.Value = 1 Then
+ 
+    If PreFileCond = True Then
+    PreFileText = Sheets("Project Setup").Range("H17").Value & " "
+    Else
+    PreFileText = ""
+    End If
+    
+    Sheets("Ex-Holdback Datasheet").Copy Before:=Sheets(1)
+    ActiveSheet.Name = "Ex-Holdback"
+    Sheets("Ex-Holdback").Select
+    
+    'Standard Values for detail component section
+    Range("A1:AM83").Select
+    Range("AM83").Activate
+    Selection.Copy
+    Selection.PasteSpecial Paste:=xlPasteValues, operation:=xlNone, skipblanks _
+        :=False, Transpose:=False
+    Application.CutCopyMode = False
+    
+    'Rev History Sheet
+    Sheets("Default Revision History").Copy Before:=Sheets(1)
+    ActiveSheet.Name = "Revision History"
+    Sheets("Revision History").Select
+    Range("F5").Value = Sheets("Project Setup").Range("F17").Value
+    Range("E44").Value = Sheets("Project Setup").Range("H17").Value & " Rev. " & Sheets("Project Setup").Range("I17").Value
+    
+    Range("A1:H46").Select
+    Range("H46").Activate
+    Selection.Copy
+    Selection.PasteSpecial Paste:=xlPasteValues, operation:=xlNone, skipblanks _
+        :=False, Transpose:=False
+    Application.CutCopyMode = False
+    
+    'Cover Sheet
+    Sheets("Default Cover").Copy Before:=Sheets(1)
+    ActiveSheet.Name = "Cover"
+    Sheets("Cover").Select
+    Range("E6").Value = Sheets("Project Setup").Range("F17").Value
+    Range("A20").Value = Sheets("Project Setup").Range("F17").Value & " Datasheet"
+    Range("H41").Value = Sheets("Project Setup").Range("I17").Value
+    Range("E44").Value = Sheets("Project Setup").Range("H17").Value & " Rev. " & Sheets("Project Setup").Range("I17").Value
+    
+    Range("A1:H46").Select
+    Range("H46").Activate
+    Selection.Copy
+    Selection.PasteSpecial Paste:=xlPasteValues, operation:=xlNone, skipblanks _
+        :=False, Transpose:=False
+    Application.CutCopyMode = False
+    
+    Worksheets(Array("Cover", "Revision History", "Ex-Holdback")).Move
+
+
+With ActiveWorkbook
+        SaveFileSyntax = savedirectory & "\" & PreFileText & "Ex-Holdback Datasheet" & postfiletext & ".xlsx"
+        ChDir savedirectory
+        ActiveWorkbook.SaveAs Filename:= _
+            SaveFileSyntax, FileFormat:= _
+            xlOpenXMLWorkbook, CreateBackup:=False
+        ActiveWindow.Close
+End With
+End If
+    '-------------LOAD LIST------------------------------------------------------------
+ If ActiveSheet.Shapes("Check Box 15").ControlFormat.Value = 1 Then
+    Sheets("Load List").Copy Before:=Sheets(1)
+    ActiveSheet.Name = "Conveyor Load List"
+    Sheets("Conveyor Load List").Select
+    
+    'Standard Values for detail component section
+    Range("A1:J71").Select
+    Range("J71").Activate
+    Selection.Copy
+    Selection.PasteSpecial Paste:=xlPasteValues, operation:=xlNone, skipblanks _
+        :=False, Transpose:=False
+    Application.CutCopyMode = False
+    
+    Worksheets(Array("Conveyor Load List")).Move
+With ActiveWorkbook
+        SaveFileSyntax = savedirectory & "\" & "Conveyor Load List" & postfiletext & ".xlsx"
+        ChDir savedirectory
+        ActiveWorkbook.SaveAs Filename:= _
+            SaveFileSyntax, FileFormat:= _
+            xlOpenXMLWorkbook, CreateBackup:=False
+        ActiveWindow.Close
+End With
+End If
+
+    '-------------Project Details------------------------------------------------------------
+If ActiveSheet.Shapes("Check Box 9").ControlFormat.Value = 1 Then
+    Sheets("Project Details").Copy Before:=Sheets(1)
+    ActiveSheet.Name = "Project Details Summary"
+    Sheets("Project Details Summary").Select
+    
+    'Standard Values for detail component section
+    Range("A1:G66").Select
+    Range("G66").Activate
+    Selection.Copy
+    Selection.PasteSpecial Paste:=xlPasteValues, operation:=xlNone, skipblanks _
+        :=False, Transpose:=False
+    Application.CutCopyMode = False
+    
+    Worksheets(Array("Project Details Summary")).Move
+With ActiveWorkbook
+        SaveFileSyntax = savedirectory & "\" & "Project Details Summary" & postfiletext & ".xlsx"
+        ChDir savedirectory
+        ActiveWorkbook.SaveAs Filename:= _
+            SaveFileSyntax, FileFormat:= _
+            xlOpenXMLWorkbook, CreateBackup:=False
+        ActiveWindow.Close
+End With
+ End If
+ 
+  '-------------Take-Up------------------------------------------------------------
+ If ActiveSheet.Shapes("Check Box 21").ControlFormat.Value = 1 Then
+ 
+    If PreFileCond = True Then
+    PreFileText = Sheets("Project Setup").Range("H15").Value & " "
+    Else
+    PreFileText = ""
+    End If
+    
+    Sheets("Take-Up Datasheet").Copy Before:=Sheets(1)
+    ActiveSheet.Name = "Take-Up"
+    Sheets("Take-Up").Select
+    
+    'Standard Values for detail component section
+    Range("B1:AC81").Select
+    Range("AC81").Activate
+    Selection.Copy
+    Selection.PasteSpecial Paste:=xlPasteValues, operation:=xlNone, skipblanks _
+        :=False, Transpose:=False
+    Application.CutCopyMode = False
+    
+    'Rev History Sheet
+    Sheets("Default Revision History").Copy Before:=Sheets(1)
+    ActiveSheet.Name = "Revision History"
+    Sheets("Revision History").Select
+    Range("F5").Value = Sheets("Project Setup").Range("F15").Value
+    Range("E44").Value = Sheets("Project Setup").Range("H15").Value & " Rev. " & Sheets("Project Setup").Range("I15").Value
+    
+    Range("A1:H46").Select
+    Range("H46").Activate
+    Selection.Copy
+    Selection.PasteSpecial Paste:=xlPasteValues, operation:=xlNone, skipblanks _
+        :=False, Transpose:=False
+    Application.CutCopyMode = False
+    
+    'Cover Sheet
+    Sheets("Default Cover").Copy Before:=Sheets(1)
+    ActiveSheet.Name = "Cover"
+    Sheets("Cover").Select
+    Range("E6").Value = Sheets("Project Setup").Range("F15").Value
+    Range("A20").Value = Sheets("Project Setup").Range("F15").Value & " Datasheet"
+    Range("H41").Value = Sheets("Project Setup").Range("I15").Value
+    Range("E44").Value = Sheets("Project Setup").Range("H15").Value & " Rev. " & Sheets("Project Setup").Range("I15").Value
+    
+    Range("A1:H46").Select
+    Range("H46").Activate
+    Selection.Copy
+    Selection.PasteSpecial Paste:=xlPasteValues, operation:=xlNone, skipblanks _
+        :=False, Transpose:=False
+    Application.CutCopyMode = False
+    
+    Worksheets(Array("Cover", "Revision History", "Take-Up")).Move
+    
+With ActiveWorkbook
+        SaveFileSyntax = savedirectory & "\" & PreFileText & "Take-Up Datasheet" & postfiletext & ".xlsx"
+        ChDir savedirectory
+        ActiveWorkbook.SaveAs Filename:= _
+            SaveFileSyntax, FileFormat:= _
+            xlOpenXMLWorkbook, CreateBackup:=False
+        ActiveWindow.Close
+End With
+ End If
+ 
+   '-------------Technical Summary------------------------------------------------------------
+ If ActiveSheet.Shapes("Check Box 29").ControlFormat.Value = 1 Then
+    Sheets("Technical Summary").Copy Before:=Sheets(1)
+    ActiveSheet.Name = "Conveyor Technical Summary"
+    Sheets("Conveyor Technical Summary").Select
+    
+    'Standard Values for detail component section
+    Range("B1:DS235").Select
+    Range("AC81").Activate
+    Selection.Copy
+    Selection.PasteSpecial Paste:=xlPasteValues, operation:=xlNone, skipblanks _
+        :=False, Transpose:=False
+    Application.CutCopyMode = False
+    
+    
+    Worksheets(Array("Conveyor Technical Summary")).Move
+With ActiveWorkbook
+        SaveFileSyntax = savedirectory & "\" & "Conveyor Technical Summary" & postfiletext & ".xlsx"
+        ChDir savedirectory
+        ActiveWorkbook.SaveAs Filename:= _
+            SaveFileSyntax, FileFormat:= _
+            xlOpenXMLWorkbook, CreateBackup:=False
+        ActiveWindow.Close
+End With
+ End If
+  '-------------Skirting------------------------------------------------------------
+If ActiveSheet.Shapes("Check Box 23").ControlFormat.Value = 1 Then
+
+    If PreFileCond = True Then
+    PreFileText = Sheets("Project Setup").Range("H16").Value & " "
+    Else
+    PreFileText = ""
+    End If
+
+    Sheets("Skirting Datasheet").Copy Before:=Sheets(1)
+    ActiveSheet.Name = "Skirting"
+    Sheets("Skirting").Select
+
+    Range("A1:O81").Select
+    Range("O81").Activate
+    Selection.Copy
+    Selection.PasteSpecial Paste:=xlPasteValues, operation:=xlNone, skipblanks _
+        :=False, Transpose:=False
+    Application.CutCopyMode = False
+    
+    'Rev History Sheet
+    Sheets("Default Revision History").Copy Before:=Sheets(1)
+    ActiveSheet.Name = "Revision History"
+    Sheets("Revision History").Select
+    Range("F5").Value = Sheets("Project Setup").Range("F16").Value
+    Range("E44").Value = Sheets("Project Setup").Range("H16").Value & " Rev. " & Sheets("Project Setup").Range("I16").Value
+    
+    Range("A1:H46").Select
+    Range("H46").Activate
+    Selection.Copy
+    Selection.PasteSpecial Paste:=xlPasteValues, operation:=xlNone, skipblanks _
+        :=False, Transpose:=False
+    Application.CutCopyMode = False
+    
+    'Cover Sheet
+    Sheets("Default Cover").Copy Before:=Sheets(1)
+    ActiveSheet.Name = "Cover"
+    Sheets("Cover").Select
+    Range("E6").Value = Sheets("Project Setup").Range("F16").Value
+    Range("A20").Value = Sheets("Project Setup").Range("F16").Value & " Datasheet"
+    Range("H41").Value = Sheets("Project Setup").Range("I16").Value
+    Range("E44").Value = Sheets("Project Setup").Range("H16").Value & " Rev. " & Sheets("Project Setup").Range("I16").Value
+    
+    Range("A1:H46").Select
+    Range("H46").Activate
+    Selection.Copy
+    Selection.PasteSpecial Paste:=xlPasteValues, operation:=xlNone, skipblanks _
+        :=False, Transpose:=False
+    Application.CutCopyMode = False
+    
+    Worksheets(Array("Cover", "Revision History", "Skirting")).Move
+    
+With ActiveWorkbook
+        SaveFileSyntax = savedirectory & "\" & PreFileText & "Skirting Datasheet" & postfiletext & ".xlsx"
+        ChDir savedirectory
+        ActiveWorkbook.SaveAs Filename:= _
+            SaveFileSyntax, FileFormat:= _
+            xlOpenXMLWorkbook, CreateBackup:=False
+        ActiveWindow.Close
+End With
+
+End If
+  
+    Windows(Mastersheet).Activate
+    Worksheets("Project Setup").Activate
+    
+Application.DisplayAlerts = True
+Application.ScreenUpdating = True
+Application.Calculation = xlCalculationAutomatic
+
+x = MsgBox("Workbooks was saved to " & savedirectory, vbInformation)
+
+        End If
+    End With
+err:
+End Sub
+
+
+
+

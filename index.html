@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Conveyor Engineering Tool</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="header-text">
+          <h1>Conveyor Engineering Tool</h1>
+          <p>Sidewinder Data Processing &amp; Document Generation</p>
+        </div>
+        <img src="/hatch_logo.png" alt="HATCH" style="height: 40px;" />
+      </header>
+
+      <main>
+        <section class="card">
+          <h2>1. Data Population</h2>
+          <p>Import data from Sidewinder export files.</p>
+          <div style="display: flex; gap: 10px;">
+            <button id="btn-populate" class="primary" style="flex: 1;">Populate Technical Summary</button>
+            <button id="btn-open-ts" disabled style="display: flex; align-items: center; gap: 5px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M8 13h8"></path><path d="M8 17h8"></path><path d="M10 9h4"></path></svg> Open
+            </button>
+          </div>
+          <div style="display: flex; gap: 10px; margin-top: 10px;">
+            <button id="btn-import-template" style="flex: 1;">Import Template</button>
+            <button id="btn-export-template" class="btn-dark-grey" style="flex: 1;">Export Template</button>
+            <button id="btn-view-template" class="btn-blue" style="flex: 1;">View Template</button>
+            <button id="btn-use-default" class="btn-green" style="flex: 1;">Use Default</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>2. Document Generation</h2>
+          <p>Generate specific datasheets and drafting tables.</p>
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div style="display: flex; gap: 10px;">
+              <button id="btn-conveyor-sheets" disabled title="To enable, populate technical summary first" style="flex: 1;">Create Conveyor Summary Sheets</button>
+              <button id="btn-open-cs" disabled style="display: flex; align-items: center; gap: 5px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M8 13h8"></path><path d="M8 17h8"></path><path d="M10 9h4"></path></svg> Open
+              </button>
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <button id="btn-vendor-docs" disabled title="To enable, populate technical summary first" style="flex: 1;">Create Vendor Docs</button>
+              <button id="btn-open-vd" disabled style="display: flex; align-items: center; gap: 5px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M8 13h8"></path><path d="M8 17h8"></path><path d="M10 9h4"></path></svg> Open
+              </button>
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <button id="btn-drafting" disabled title="To enable, populate technical summary first" style="flex: 1;">Generate Drafting Tables</button>
+              <button id="btn-open-dt" disabled style="display: flex; align-items: center; gap: 5px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M8 13h8"></path><path d="M8 17h8"></path><path d="M10 9h4"></path></svg> Open
+              </button>
+            </div>
+          </div>
+        </section>
+
+        </section>
+      <section class="card">
+        <h2>3. Model Generation</h2>
+        <p>Generate parametric Inventor models from conveyor data.</p>
+        <div style="display: flex; gap: 10px;">
+          <button id="btn-create-pulley-models" disabled title="To enable, populate technical summary first" style="flex: 1;">Create Pulley Models</button>
+        </div>
+      </section>
+      <section class="card danger-zone">
+        <h2>4. Maintenance</h2>
+          <p>Clear existing data and diagrams.</p>
+          <div class="button-group">
+            <button id="btn-clear-all" class="danger">Clear All Data</button>
+            <button id="btn-clear-diagrams" class="danger">Clear Diagrams</button>
+          </div>
+        </section>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; margin-bottom: 5px;">
+          <button id="btn-copy-console" style="display: flex; align-items: center; gap: 5px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg> Copy
+          </button>
+          <button id="btn-clear-console" class="danger" style="display: flex; align-items: center; gap: 5px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg> Clear
+          </button>
+        </div>
+        <div id="status-console" class="console" style="margin-top: 0;">
+          <p>Ready...</p>
+        </div>
+      </main>
+    </div>
+    
+    <!-- Template Viewer Modal -->
+    <div id="template-modal" class="modal">
+      <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2 style="margin-top: 0; margin-bottom: 10px;">Template Data Viewer</h2>
+        <div id="template-tabs" class="tabs"></div>
+        <div id="template-table-container" class="table-container"></div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

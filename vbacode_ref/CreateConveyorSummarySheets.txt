@@ -1,0 +1,1426 @@
+Attribute VB_Name = "CreateConveyorSummarySheets"
+Sub CreateCVSheets()
+
+    Application.DisplayAlerts = False
+    Application.ScreenUpdating = False
+    Application.Calculation = xlCalculationManual
+
+    ' --- Variable Declarations ---
+    Dim tsSheet As Worksheet
+    Dim summaryWb As Workbook
+    Dim summarySheet As Worksheet
+    Dim pulleyDataSheet As Worksheet
+    Dim fd As Object
+    Dim selectedFile As String
+    Dim templateSheet As Worksheet
+    Dim conveyorCount As Integer
+    Dim k As Integer
+    Dim i As Integer
+    Dim convName As String
+    Dim pulleyLookupName As String
+    Dim ws As Worksheet
+    Dim userResponse As VbMsgBoxResult
+    Dim existingSheets As Object
+    
+    ' Loop variables
+    Dim pulleyCount As Integer
+    Dim searchRow As Long
+    Dim startRowFound As Long
+    Dim cellA As String
+    Dim pulleyStartRow As Integer
+    Dim rowsPerPulley As Integer
+    Dim totalPulleyRowsNeeded As Integer
+    Dim currentRangeCount As Integer
+    Dim fmtRow As Integer
+    Dim rIdx As Integer
+    Dim pIdx As Integer, rowIdx As Integer, localRow As Integer
+    Dim gCounter As Integer
+    Dim driveSectionStart As Integer
+    Dim takeUpStart As Integer
+    Dim backstopStart As Integer
+    Dim geometryStart As Integer
+    Dim instrStart As Integer
+    Dim valD34 As String
+    Dim rawD55 As String, numD55 As String, lettersD55 As String, char As String, j As Integer
+    Dim rawD56 As String, numD56 As String
+    Dim rawD20 As String, numD20 As String
+    Dim rawE20 As String, numE20 As String
+    Dim ptFoundCount As Integer, qtyFoundCount As Integer, lagFoundCount As Integer
+    Dim thickFoundCount As Integer, diamFoundCount As Integer, lagDiamFoundCount As Integer
+    Dim faceFoundCount As Integer, shaftFoundCount As Integer, hubFoundCount As Integer
+    Dim bearFoundCount As Integer, coupFoundCount As Integer, distFoundCount As Integer
+    Dim plumFoundCount As Integer, serFoundCount As Integer, pulleyRow As Integer
+    Dim wrapAngles As String, pRow As Long
+    Dim wrapAngleDict As Object, pulleyType As Variant, wrapAngle As Variant
+    Dim currentLabel As String, pConvName As String, compKey As String, lookupKey As String
+    Dim shp As Shape, targetCell As Range, pastedShp As Shape
+    Dim pSearchRow As Long, backstopLocation As String, cellCVal As String
+    Dim bsSearchRow As Long, foundBackstops As Boolean, foundType As Boolean, foundQty As Boolean
+    Dim dictKey As Variant, angleItem As Variant, angleList As String
+    Dim pulleyWeightDict As Object, pulleyWeight As Variant, totalPulleyWeight As Double
+    Dim lastProcessedSheet As Worksheet, shpWidth As Single, shpHeight As Single, profileRow As Long, profileTargetCell As Range
+    ' Report processing variables
+    Dim pulleyLookupNames() As String, convNames() As String, reportsFolder As String, reportPath As String, locationValue As String
+    Dim wordApp As Object, fso As Object, doc As Object
+    Dim updatedCount As Integer
+    Dim docContent As String
+    Dim lines() As String, parts() As String
+    Dim line As Variant
+    Dim foundTakeUp As Boolean
+    Dim takeUpHeaderCell As Range
+    Dim geometryHeaderCell As Range, imgToDelete As Shape, destCell As Range, firstShape As Object, wordRange As Object, shpIndex As Long, updatedImageCount As Integer, minPos As Long, tempShape As Object, arrangementSearchString As String, arrangementSourceRow As Long, arrangementTargetCell As Range, updatedArrangementImageCount As Integer
+    Dim takeUpLocationsDict As Object, tempSheet As Worksheet
+    Dim processReports As Boolean
+    Dim cht As Object, tempFilePath As String
+    Dim copySuccess As Boolean
+    Dim retryCount As Integer
+    Dim destRange As Range
+    ' -----------------------------
+
+    Set tsSheet = ThisWorkbook.Worksheets("Technical Summary")
+    
+    ' Ask user to select the Sidewinder output file for the Summary sheet
+    Set fd = Application.FileDialog(3) ' msoFileDialogFilePicker
+    fd.Title = "Select Sidewinder Output File"
+    fd.Filters.Clear
+    fd.Filters.Add "Excel Files", "*.xlsx; *.xlsm; *.xls"
+    
+    If fd.Show = -1 Then
+        selectedFile = fd.SelectedItems(1)
+    Else
+        ' User cancelled file selection, exit gracefully
+        Exit Sub
+    End If
+
+    ' Ask if user wants to select the reports folder now
+    userResponse = MsgBox("Do you want to select the (optional) Sidewinder .rtf reports folder now?", vbYesNo + vbQuestion, "Select Reports Folder")
+    If userResponse = vbYes Then
+        Set fd = Application.FileDialog(4) ' msoFileDialogFolderPicker
+        fd.Title = "Select Folder Containing Conveyor Reports"
+        If fd.Show = -1 Then
+            reportsFolder = fd.SelectedItems(1)
+        End If
+    End If
+    
+    ' Determine if reports should be processed
+    processReports = False
+    If reportsFolder <> "" Then
+        processReports = True
+    Else
+        ' Folder not selected at start, ask now, but before heavy processing
+        userResponse = MsgBox("Do you want to add more detail from the conveyor reports? (This requires selecting a folder)", vbYesNo + vbQuestion, "Add Detail from Reports")
+        If userResponse = vbYes Then
+            Set fd = Application.FileDialog(4) ' msoFileDialogFolderPicker
+            fd.Title = "Select Folder Containing Conveyor Reports"
+            
+            If fd.Show = -1 Then
+                reportsFolder = fd.SelectedItems(1)
+                processReports = True
+            End If
+        End If
+    End If
+        
+    ' Execute the POP macro silently first to ensure Technical Summary is up-to-date
+    Call POP(selectedFile)
+    
+    ' Restore speed settings that POP might have reset
+    Application.DisplayAlerts = False
+    Application.ScreenUpdating = False
+    Application.Calculation = xlCalculationManual
+    
+    Set summaryWb = Workbooks.Open(selectedFile, ReadOnly:=True)
+    On Error Resume Next
+    Set summarySheet = summaryWb.Worksheets("Summary")
+    Set pulleyDataSheet = summaryWb.Worksheets("Pulleys")
+    On Error GoTo 0
+    
+    If summarySheet Is Nothing Or pulleyDataSheet Is Nothing Then
+        MsgBox "The sheet 'Summary' or 'Pulleys' was not found in the selected file.", vbCritical
+        If Not summaryWb Is Nothing Then summaryWb.Close SaveChanges:=False
+        Application.DisplayAlerts = True
+        Application.ScreenUpdating = True
+        Application.Calculation = xlCalculationAutomatic
+        Exit Sub
+    End If
+    
+    On Error Resume Next
+    Set templateSheet = ThisWorkbook.Worksheets("Template")
+    On Error GoTo 0
+    
+    If templateSheet Is Nothing Then
+        MsgBox "The sheet 'Template' was not found.", vbCritical
+        Application.DisplayAlerts = True
+        Application.ScreenUpdating = True
+        Application.Calculation = xlCalculationAutomatic
+        Exit Sub
+    End If
+    
+    conveyorCount = 0
+    
+    ' Determine conveyor count from Sidewinder Summary sheet (Row 1)
+    k = 2
+    Do While Trim(summarySheet.Cells(1, k).Value) <> ""
+        conveyorCount = conveyorCount + 1
+        k = k + 1
+    Loop
+
+    ReDim pulleyLookupNames(1 To conveyorCount)
+    ReDim convNames(1 To conveyorCount)
+
+    ' Populate conveyor name arrays first
+    For i = 1 To conveyorCount
+        pulleyLookupName = Trim(summarySheet.Cells(1, i + 1).Value)
+        pulleyLookupNames(i) = pulleyLookupName
+        If InStr(pulleyLookupName, " ") > 0 Then
+            convName = Left(pulleyLookupName, InStr(pulleyLookupName, " ") - 1)
+        Else
+            convName = pulleyLookupName
+        End If
+        convNames(i) = convName
+    Next i
+
+    ' --- Check if any of the target sheets already exist and ask to overwrite ---
+    ' Moved this BEFORE Word processing to ensure a clean slate and avoid timing issues
+    Set existingSheets = CreateObject("Scripting.Dictionary")
+    
+    For i = 1 To conveyorCount
+        convName = convNames(i)
+        On Error Resume Next
+        Set ws = ThisWorkbook.Worksheets(convName)
+        On Error GoTo 0
+        
+        If Not ws Is Nothing Then
+            existingSheets.Add convName, Nothing
+            Set ws = Nothing
+        End If
+    Next i
+
+    If existingSheets.Count > 0 Then
+        userResponse = MsgBox("Some conveyor datasheets already exist. Do you want to overwrite them?", vbYesNo + vbQuestion, "Overwrite Sheets")
+        If userResponse = vbNo Then
+            Application.DisplayAlerts = True
+            Application.ScreenUpdating = True
+            Application.Calculation = xlCalculationAutomatic
+            Exit Sub
+        Else
+            ' User agreed, so delete the sheets
+            For Each dictKey In existingSheets.Keys
+                ThisWorkbook.Worksheets(dictKey).Delete
+            Next dictKey
+        End If
+    End If
+
+    If processReports Then
+        ' --- STAGE 1: Extract data from Word reports before creating sheets ---
+        On Error Resume Next
+        Set wordApp = CreateObject("Word.Application")
+        On Error GoTo 0
+        
+        If wordApp Is Nothing Then
+            MsgBox "Microsoft Word is not installed or could not be opened. Cannot process reports.", vbCritical
+            Exit Sub
+        End If
+        wordApp.Visible = False
+        
+        ' Reuse or create the temporary sheet to hold images from Word
+        On Error Resume Next
+        Set tempSheet = ThisWorkbook.Worksheets("TempImageSheet")
+        On Error GoTo 0
+        
+        If tempSheet Is Nothing Then
+            ' Sheet doesn't exist, so create a new one.
+            Set tempSheet = ThisWorkbook.Worksheets.Add
+            tempSheet.Name = "TempImageSheet"
+        Else
+            ' Sheet exists, clear its contents to ensure it's clean for the new run.
+            tempSheet.Cells.Clear
+            Do While tempSheet.Shapes.Count > 0
+                tempSheet.Shapes(1).Delete
+            Loop
+        End If
+        tempSheet.Visible = xlSheetHidden
+
+        Set takeUpLocationsDict = CreateObject("Scripting.Dictionary")
+        
+        updatedCount = 0
+        updatedImageCount = 0
+        updatedArrangementImageCount = 0
+        
+        Debug.Print "--- Pre-processing: Extracting data from Word reports ---"
+        
+        For i = 1 To conveyorCount
+            pulleyLookupName = pulleyLookupNames(i)
+            convName = convNames(i)
+            reportPath = reportsFolder & Application.PathSeparator & pulleyLookupName & ".rtf"
+            Set fso = CreateObject("Scripting.FileSystemObject")
+            
+            If fso.FileExists(reportPath) Then
+                On Error Resume Next
+                Set doc = wordApp.Documents.Open(reportPath, ReadOnly:=True, AddToRecentFiles:=False)
+                If err.Number <> 0 Then
+                    Debug.Print "Error opening Word doc '" & reportPath & "': " & err.Description
+                    err.Clear
+                    GoTo NextReport
+                End If
+                On Error GoTo 0
+
+                ' Process Take-up Location from text
+                docContent = doc.Content.Text
+                lines = Split(docContent, vbCr)
+                foundTakeUp = False
+                
+                For Each line In lines
+                    If foundTakeUp Then
+                        If InStr(1, line, "Location", vbTextCompare) > 0 Then
+                            parts = Split(line, vbTab)
+                            If UBound(parts) >= 1 Then
+                                locationValue = Trim(parts(1))
+                                takeUpLocationsDict(convName) = locationValue ' Store location in dictionary
+                                Debug.Print "Found Take-up Location for " & convName & ": " & locationValue
+                                Exit For ' Found location, no need to continue loop
+                            End If
+                        End If
+                    ElseIf InStr(1, line, "Take-up Data", vbTextCompare) > 0 Then
+                        foundTakeUp = True
+                    End If
+                Next line
+                
+                ' Process Conveyor Profile Image and store in temp sheet
+                Set wordRange = doc.Range
+                wordRange.Find.ClearFormatting
+                With wordRange.Find
+                    .Text = "Conveyor Profile"
+                    .Forward = True
+                    .Wrap = 0 ' wdFindStop
+                    .MatchCase = False
+                    .Execute
+                End With
+                
+                If wordRange.Find.Found Then
+                    Set firstShape = Nothing
+                    minPos = -1
+                    
+                    ' Look for the closest shape AFTER the heading text
+                    For Each tempShape In doc.InlineShapes
+                        If tempShape.Range.Start >= wordRange.End Then
+                            If minPos = -1 Or tempShape.Range.Start < minPos Then
+                                minPos = tempShape.Range.Start
+                                Set firstShape = tempShape
+                            End If
+                        End If
+                    Next tempShape
+                    
+                    For Each tempShape In doc.Shapes
+                        If tempShape.Anchor.Start >= wordRange.End Then
+                            If minPos = -1 Or tempShape.Anchor.Start < minPos Then
+                                minPos = tempShape.Anchor.Start
+                                Set firstShape = tempShape
+                            End If
+                        End If
+                    Next tempShape
+
+                    If Not firstShape Is Nothing Then
+                        copySuccess = False
+                        retryCount = 0
+                        
+                        ' Robust copy loop with retries and DoEvents to allow clipboard to catch up
+                        Do While Not copySuccess And retryCount < 3
+                            On Error Resume Next
+                            If TypeName(firstShape) = "InlineShape" Then
+                                firstShape.Range.CopyAsPicture
+                            Else ' It's a Shape
+                                firstShape.CopyPicture Appearance:=1, Format:=-4147 ' xlScreen, xlPicture
+                            End If
+                            
+                            If err.Number = 0 Then
+                                copySuccess = True
+                            Else
+                                Debug.Print "Retry " & retryCount + 1 & " copying Word Profile image for " & convName & ": " & err.Description
+                                err.Clear
+                                retryCount = retryCount + 1
+                                DoEvents
+                            End If
+                            On Error GoTo 0
+                        Loop
+                        
+                        If Not copySuccess Then
+                            Debug.Print "Failed to copy Word Profile image for " & convName & " after 3 attempts."
+                        Else
+                            ' Stabilize paste by using a chart object and temporary file for high fidelity.
+                            Set destCell = tempSheet.Cells(i, 1)
+                            tempFilePath = fso.GetSpecialFolder(2).Path & "\" & fso.GetTempName & ".png"
+                            
+                            shpWidth = firstShape.Width
+                            shpHeight = firstShape.Height
+                            
+                            On Error Resume Next ' For Chart/Export operations
+                            ' Add a temporary chart, sized exactly to the source image, to paste into.
+                            Set cht = tempSheet.ChartObjects.Add(destCell.Left, destCell.Top, shpWidth, shpHeight)
+                            cht.Activate
+                            
+                            ' Give clipboard a moment before pasting
+                            DoEvents
+                            
+                            cht.Chart.Paste
+                            
+                            ' Export the chart content to a file
+                            cht.Chart.Export tempFilePath, "PNG"
+                            cht.Delete
+                            
+                            If err.Number <> 0 Then
+                                Debug.Print "Error processing image via chart for " & convName & ": " & err.Description
+                                err.Clear
+                            Else
+                                ' Insert the picture from the stable file
+                                tempSheet.Activate
+                                Set pastedShp = tempSheet.Shapes.AddPicture(tempFilePath, False, True, destCell.Left, destCell.Top, -1, -1)
+                                If Not pastedShp Is Nothing Then
+                                    pastedShp.Name = "Profile_" & convName ' Name the shape for easy retrieval
+                                    Debug.Print "Stored Profile image for " & convName & " in temp sheet."
+                                Else
+                                    Debug.Print "Failed to add picture from file for " & convName
+                                End If
+                            End If
+                            
+                            ' Clean up the temporary file
+                            If fso.FileExists(tempFilePath) Then
+                                fso.DeleteFile tempFilePath
+                            End If
+                            On Error GoTo 0 ' Reset error handling
+                        End If
+                    Else
+                        Debug.Print "Conveyor Profile heading found, but no image found after it for " & convName
+                    End If
+                Else
+                    Debug.Print "Conveyor Profile heading not found for " & convName
+                End If
+                
+                doc.Close False
+            Else
+                Debug.Print "Report file not found for " & convName & " at " & reportPath
+            End If
+NextReport:
+        Next i
+        
+        wordApp.Quit
+        Set wordApp = Nothing
+        Debug.Print "--- Pre-processing Complete. Word closed. ---"
+    End If
+
+    ' Step 1: Create all sheets from Template
+    Set lastProcessedSheet = templateSheet
+    For i = 1 To conveyorCount
+        pulleyLookupName = pulleyLookupNames(i)
+        convName = convNames(i)
+        
+        On Error Resume Next
+        templateSheet.Copy After:=lastProcessedSheet
+        If err.Number <> 0 Then
+            Debug.Print "Error copying template sheet: " & err.Description
+            err.Clear
+        End If
+        On Error GoTo 0
+        
+        Set ws = ThisWorkbook.Worksheets(lastProcessedSheet.Index + 1)
+        ws.Name = convName
+        ws.Tab.ColorIndex = xlNone
+        
+        Set lastProcessedSheet = ws
+    Next i
+
+    ' Step 2: Populate Data
+    Set wrapAngleDict = CreateObject("Scripting.Dictionary")
+    wrapAngleDict.CompareMode = 1 ' Set to vbTextCompare to ignore case sensitivity
+    Set pulleyWeightDict = CreateObject("Scripting.Dictionary")
+    pulleyWeightDict.CompareMode = 1 ' Set to vbTextCompare to ignore case sensitivity
+    
+    For k = 1 To conveyorCount
+        pulleyLookupName = Trim(summarySheet.Cells(1, k + 1).Value)
+        If InStr(pulleyLookupName, " ") > 0 Then
+            convName = Left(pulleyLookupName, InStr(pulleyLookupName, " ") - 1)
+        Else
+            convName = pulleyLookupName
+        End If
+        
+        For pRow = 1 To pulleyDataSheet.UsedRange.Rows.Count
+            pConvName = Trim(pulleyDataSheet.Cells(pRow, 2).Value)
+            
+            ' Use Row 4 data to search Column B, but use Row 3 name for the dictionary key
+            If StrComp(pConvName, pulleyLookupName, vbTextCompare) = 0 Then
+                wrapAngle = pulleyDataSheet.Cells(pRow, 7).Value
+                
+                If IsNumeric(wrapAngle) Then
+                    compKey = convName ' Group all wrap angles for the conveyor in sequence
+                    If Not wrapAngleDict.Exists(compKey) Then
+                        Set wrapAngleDict(compKey) = CreateObject("System.Collections.ArrayList")
+                    End If
+                    wrapAngleDict(compKey).Add CStr(wrapAngle)
+                End If
+                
+                pulleyWeight = pulleyDataSheet.Cells(pRow, 21).Value ' Column U is 21
+                If IsNumeric(pulleyWeight) Then
+                    compKey = convName
+                    If Not pulleyWeightDict.Exists(compKey) Then
+                        Set pulleyWeightDict(compKey) = CreateObject("System.Collections.ArrayList")
+                    End If
+                    pulleyWeightDict(compKey).Add CDbl(pulleyWeight)
+                End If
+            End If
+        Next pRow
+    Next k
+
+    ' --- DEBUG OUTPUT FOR wrapAngleDict ---
+    Debug.Print "--- wrapAngleDict Contents ---"
+    For Each dictKey In wrapAngleDict.Keys
+        angleList = ""
+        For Each angleItem In wrapAngleDict(dictKey)
+            angleList = angleList & angleItem & ", "
+        Next angleItem
+        If Len(angleList) > 0 Then angleList = Left(angleList, Len(angleList) - 2)
+        Debug.Print "Key: " & dictKey & " | Angles: [" & angleList & "]"
+    Next dictKey
+    Debug.Print "------------------------------"
+
+    For i = 1 To conveyorCount
+        pulleyLookupName = Trim(summarySheet.Cells(1, i + 1).Value)
+        If InStr(pulleyLookupName, " ") > 0 Then
+            convName = Left(pulleyLookupName, InStr(pulleyLookupName, " ") - 1)
+        Else
+            convName = pulleyLookupName
+        End If
+        Set ws = ThisWorkbook.Worksheets(convName)
+        
+        ' SECTION A - IDENTIFICATION
+        ws.Cells(10, 1).Value = "IDENTIFICATION"
+        ws.Cells(11, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(11, 2).Value = "Equipment Type": ws.Cells(11, 3).Value = "text"
+        ws.Cells(12, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(12, 2).Value = "Equipment Tag ": ws.Cells(12, 3).Value = "text"
+        ws.Cells(13, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(13, 2).Value = "Equipment Tag Description": ws.Cells(13, 3).Value = "text"
+        ws.Cells(14, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(14, 2).Value = "Quantity": ws.Cells(14, 3).Value = "text"
+        ws.Cells(15, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(15, 2).Value = "Country of Manufacture": ws.Cells(15, 3).Value = "text"
+        ws.Cells(16, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(16, 2).Value = "Make/Manufacturer": ws.Cells(16, 3).Value = "text"
+        ws.Cells(17, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(17, 2).Value = "Serial Number": ws.Cells(17, 3).Value = "text"
+
+        ' SECTION B - REFERENCE DOCUMENTS
+        ws.Cells(18, 1).Value = "REFERENCE DOCUMENTS"
+        ws.Cells(19, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(19, 2).Value = "PFD": ws.Cells(19, 3).Value = "text"
+        ws.Cells(20, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(20, 2).Value = "Installation and Operating Manual": ws.Cells(20, 3).Value = "text"
+        ws.Cells(21, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(21, 2).Value = "Statutory Regulations": ws.Cells(21, 3).Value = "text"
+
+        ' SECTION C - PROCESS/DESIGN DATA
+        ws.Cells(22, 1).Value = "PROCESS/DESIGN DATA"
+        ws.Cells(23, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(23, 2).Value = "Project Location ": ws.Cells(23, 3).Value = "text"
+        ws.Cells(24, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(24, 2).Value = "Material": ws.Cells(24, 3).Value = "text"
+        ws.Cells(25, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(25, 2).Value = "Design Capacity ": ws.Cells(25, 3).Value = "tph"
+        ws.Cells(26, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(26, 2).Value = "Material Bulk Density ": ws.Cells(26, 3).Value = "kg/m3"
+        ws.Cells(27, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(27, 2).Value = "Material Surcharge Angle ": ws.Cells(27, 3).Value = "degree"
+        ws.Cells(28, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(28, 2).Value = "Conveyor Length ": ws.Cells(28, 3).Value = "m"
+        ws.Cells(29, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(29, 2).Value = "Conveyor Height ": ws.Cells(29, 3).Value = "m"
+        ws.Cells(30, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(30, 2).Value = "Material Lift ": ws.Cells(30, 3).Value = "m"
+        ws.Cells(31, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(31, 2).Value = "Maximum Material Lump Size ": ws.Cells(31, 3).Value = "mm"
+        ws.Cells(32, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(32, 2).Value = "Conveyor Design Standards ": ws.Cells(32, 3).Value = "text"
+
+        ' SECTION D - DUTY/OPERATING CONDITIONS
+        ws.Cells(33, 1).Value = "DUTY/OPERATING CONDITIONS"
+        ws.Cells(34, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(34, 2).Value = "Units of Measurement ": ws.Cells(34, 3).Value = "text"
+        ws.Cells(35, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(35, 2).Value = "Location": ws.Cells(35, 3).Value = "text"
+        ws.Cells(36, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(36, 2).Value = "Installation Altitude (AMSL)": ws.Cells(36, 3).Value = "m"
+        ws.Cells(37, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(37, 2).Value = "Minimum Temperature ": ws.Cells(37, 3).Value = " C"
+        ws.Cells(38, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(38, 2).Value = "Maximum Temperature ": ws.Cells(38, 3).Value = " C"
+        ws.Cells(39, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(39, 2).Value = "Ambient Relative Humidity ": ws.Cells(39, 3).Value = "%"
+        ws.Cells(40, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(40, 2).Value = "Duty (Continuous / Intermittent / Standby)": ws.Cells(40, 3).Value = "text"
+        ws.Cells(41, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(41, 2).Value = "Hazard Area": ws.Cells(41, 3).Value = "text"
+        ws.Cells(42, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(42, 2).Value = "Start Control ": ws.Cells(42, 3).Value = "text"
+        ws.Cells(43, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(43, 2).Value = "Start Time ": ws.Cells(43, 3).Value = "s"
+        ws.Cells(44, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(44, 2).Value = "Stop Control - Emergency ": ws.Cells(44, 3).Value = "s"
+        ws.Cells(45, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(45, 2).Value = "Emergency Stop Time": ws.Cells(45, 3).Value = "s"
+
+        ' SECTION E - BELTING
+        ws.Cells(46, 1).Value = "BELTING"
+        ws.Cells(47, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(47, 2).Value = "Belt Type": ws.Cells(47, 3).Value = "text"
+        ws.Cells(48, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(48, 2).Value = "Belt Class": ws.Cells(48, 3).Value = "N/mm"
+        ws.Cells(49, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(49, 2).Value = "Belt Speed": ws.Cells(49, 3).Value = "m/s"
+        ws.Cells(50, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(50, 2).Value = "Belt Width ": ws.Cells(50, 3).Value = "mm"
+        ws.Cells(51, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(51, 2).Value = "Belt Manufacturer ": ws.Cells(51, 3).Value = "text"
+        ws.Cells(52, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(52, 2).Value = "Top Cover Thickness ": ws.Cells(52, 3).Value = "mm"
+        ws.Cells(53, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(53, 2).Value = "Bottom Cover Thickness": ws.Cells(53, 3).Value = "mm"
+        ws.Cells(54, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(54, 2).Value = "Total Thickness ": ws.Cells(54, 3).Value = "mm"
+        ws.Cells(55, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(55, 2).Value = "Cover Grade": ws.Cells(55, 3).Value = "text"
+        ws.Cells(56, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(56, 2).Value = "Belt Weight ": ws.Cells(56, 3).Value = "kg/m"
+        ws.Cells(57, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(57, 2).Value = "Total Splice Count ": ws.Cells(57, 3).Value = "text"
+        ws.Cells(58, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(58, 2).Value = "Total Required Belt Length ": ws.Cells(58, 3).Value = "m"
+        ws.Cells(59, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(59, 2).Value = "Transition Length - Head ": ws.Cells(59, 3).Value = "m"
+        ws.Cells(60, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(60, 2).Value = "Transition Length - Tail ": ws.Cells(60, 3).Value = "m"
+        ws.Cells(61, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(61, 2).Value = "Belt Tension"
+        ws.Cells(62, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(62, 2).Value = "Maximum: Running|Momentary ": ws.Cells(62, 3).Value = "kN"
+        ws.Cells(63, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(63, 2).Value = "Minimum: Running|Momentary": ws.Cells(63, 3).Value = "kN"
+
+        ' SECTION F - IDLERS
+        ws.Cells(64, 1).Value = "IDLERS"
+        ws.Cells(65, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(65, 2).Value = "Carry Idlers "
+        ws.Cells(66, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(66, 2).Value = "Number of Rolls ": ws.Cells(66, 3).Value = "#"
+        ws.Cells(67, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(67, 2).Value = "Troughing Angle ": ws.Cells(67, 3).Value = "degree"
+        ws.Cells(68, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(68, 2).Value = "Idler Spacing  ": ws.Cells(68, 3).Value = "m"
+        ws.Cells(69, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(69, 2).Value = "Impact Idlers": ws.Cells(69, 3).Value = ""
+        ws.Cells(70, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(70, 2).Value = "Number of Rolls": ws.Cells(70, 3).Value = "#"
+        ws.Cells(71, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(71, 2).Value = "Roll Diameter": ws.Cells(71, 3).Value = "mm"
+        ws.Cells(72, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(72, 2).Value = "Bearing Series ": ws.Cells(72, 3).Value = "Series "
+        ws.Cells(73, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(73, 2).Value = "Shaft Diameter": ws.Cells(73, 3).Value = "mm"
+        ws.Cells(74, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(74, 2).Value = "Return Idlers "
+        ws.Cells(75, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(75, 2).Value = "Number of Rolls ": ws.Cells(75, 3).Value = "#"
+        ws.Cells(76, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(76, 2).Value = "Troughing Angle ": ws.Cells(76, 3).Value = "degree"
+        ws.Cells(77, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(77, 2).Value = "Idler Spacing ": ws.Cells(77, 3).Value = "mm"
+        ws.Cells(78, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(78, 2).Value = "Roll Diameter": ws.Cells(78, 3).Value = "mm"
+        ws.Cells(79, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(79, 2).Value = "Bearing Series ": ws.Cells(79, 3).Value = "Series"
+        ws.Cells(80, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(80, 2).Value = "Shaft Diameter": ws.Cells(80, 3).Value = "mm"
+
+        ' SECTION G - PULLEY TYPES
+        ws.Cells(81, 1).Value = "PULLEY TYPES"
+        
+        pulleyCount = 0
+        startRowFound = 0
+        
+        ' Find starting cell at or after A265 in Summary Column A
+        For searchRow = 265 To 2000
+            If Trim(LCase(summarySheet.Cells(searchRow, 1).Value)) = "quantity" Then
+                startRowFound = searchRow
+                Exit For
+            End If
+        Next searchRow
+        
+        ' Count pulleys until "brakes" is found
+        If startRowFound > 0 Then
+            For searchRow = startRowFound To 2000
+                cellA = Trim(LCase(summarySheet.Cells(searchRow, 1).Value))
+                
+                If cellA = "brakes" Then Exit For
+                
+                If cellA = "quantity" Then
+                    If IsNumeric(summarySheet.Cells(searchRow, i + 1).Value) And summarySheet.Cells(searchRow, i + 1).Value > 0 Then
+                        pulleyCount = pulleyCount + 1
+                    End If
+                End If
+            Next searchRow
+        End If
+        
+        ' Template row mapping for first 16 pulley rows (offset from row 82)
+        pulleyStartRow = 82
+        rowsPerPulley = 16
+        totalPulleyRowsNeeded = pulleyCount * rowsPerPulley
+        currentRangeCount = 16
+        
+        For fmtRow = 82 To 97
+            With ws.Range(ws.Cells(fmtRow, 4), ws.Cells(fmtRow, 9))
+                .HorizontalAlignment = xlCenter
+                .VerticalAlignment = xlCenter
+                .Merge
+            End With
+        Next fmtRow
+
+        If totalPulleyRowsNeeded > currentRangeCount Then
+            ws.Rows(pulleyStartRow + currentRangeCount & ":" & pulleyStartRow + totalPulleyRowsNeeded - 1).Insert Shift:=xlDown, CopyOrigin:=xlFormatFromLeftOrAbove
+            
+            For rIdx = currentRangeCount To totalPulleyRowsNeeded - 1 Step 16
+                On Error Resume Next
+                ws.Range("D82:K97").Copy
+                If err.Number <> 0 Then Debug.Print "Error copying pulley template range: " & err.Description: err.Clear
+                ws.Range("D" & (pulleyStartRow + rIdx) & ":K" & (pulleyStartRow + rIdx + 15)).PasteSpecial Paste:=xlPasteAll
+                If err.Number <> 0 Then Debug.Print "Error pasting pulley template range: " & err.Description: err.Clear
+                On Error GoTo 0
+            Next rIdx
+            Application.CutCopyMode = False
+        ElseIf totalPulleyRowsNeeded < currentRangeCount Then
+            ws.Rows(pulleyStartRow + totalPulleyRowsNeeded & ":" & pulleyStartRow + currentRangeCount - 1).Delete Shift:=xlUp
+        End If
+        
+        gCounter = 1
+        For pIdx = 1 To pulleyCount
+            For localRow = 0 To 15
+                rowIdx = pulleyStartRow + ((pIdx - 1) * 16) + localRow
+                ws.Cells(rowIdx, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))"
+                ' For all pulley types, set the row corresponding to the 16th position
+                If localRow = 15 Then
+                    ws.Cells(rowIdx, 4).Formula = "=IFNA(2*(VLOOKUP(D" & (rowIdx - 2) & ",'Bearing Mass (Do Not Print)'!$B$3:$F$100,2,FALSE)+VLOOKUP(D" & (rowIdx - 1) & ",'Bearing Mass (Do Not Print)'!$E$3:$F$100,2,FALSE)),""TBC"")"
+                End If
+                If localRow = 0 Then
+                    ws.Cells(rowIdx, 2).Value = "Pulley Type " & pIdx
+                    With ws.Cells(rowIdx, 2)
+                        .HorizontalAlignment = xlLeft
+                        .IndentLevel = 0
+                    End With
+                    ws.Cells(rowIdx, 3).Value = "text"
+                Else
+                    ' Duplicate text from original first 16 template rows
+                    ws.Cells(rowIdx, 2).Value = templateSheet.Cells(82 + localRow, 2).Value
+                    ws.Cells(rowIdx, 3).Value = templateSheet.Cells(82 + localRow, 3).Value
+                End If
+                gCounter = gCounter + 1
+            Next localRow
+        Next pIdx
+
+        driveSectionStart = pulleyStartRow + totalPulleyRowsNeeded
+        ' SECTION H - DRIVE
+        ws.Cells(driveSectionStart, 1).Value = "DRIVE"
+        ws.Cells(driveSectionStart + 1, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(driveSectionStart + 1, 2).Value = "Drive Starter Type": ws.Cells(driveSectionStart + 1, 3).Value = "text"
+        ws.Cells(driveSectionStart + 2, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(driveSectionStart + 2, 2).Value = "Motor Size ": ws.Cells(driveSectionStart + 2, 3).Value = "kW"
+        ws.Cells(driveSectionStart + 3, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(driveSectionStart + 3, 2).Value = "Motor Quantity": ws.Cells(driveSectionStart + 3, 3).Value = "#"
+        ws.Cells(driveSectionStart + 4, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(driveSectionStart + 4, 2).Value = "Total Installed Power ": ws.Cells(driveSectionStart + 4, 3).Value = "kW"
+        ws.Cells(driveSectionStart + 5, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(driveSectionStart + 5, 2).Value = "RPM - Rated ": ws.Cells(driveSectionStart + 5, 3).Value = "RPM"
+        ws.Cells(driveSectionStart + 6, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(driveSectionStart + 6, 2).Value = "RPM - Synchronous ": ws.Cells(driveSectionStart + 6, 3).Value = "RPM"
+        ws.Cells(driveSectionStart + 7, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(driveSectionStart + 7, 2).Value = "Motor Voltage ": ws.Cells(driveSectionStart + 7, 3).Value = "V"
+        ws.Cells(driveSectionStart + 8, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(driveSectionStart + 8, 2).Value = "Motor Efficiency ": ws.Cells(driveSectionStart + 8, 3).Value = "%"
+        ws.Cells(driveSectionStart + 9, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(driveSectionStart + 9, 2).Value = "Maximum Starting Torque ": ws.Cells(driveSectionStart + 9, 3).Value = "%"
+        ws.Cells(driveSectionStart + 10, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(driveSectionStart + 10, 2).Value = "Demand Power "
+        ws.Cells(driveSectionStart + 11, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(driveSectionStart + 11, 2).Value = "Empty ": ws.Cells(driveSectionStart + 11, 3).Value = "kW (%)"
+        ws.Cells(driveSectionStart + 12, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(driveSectionStart + 12, 2).Value = "Full Demand ": ws.Cells(driveSectionStart + 12, 3).Value = "kW (%)"
+        ws.Cells(driveSectionStart + 13, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(driveSectionStart + 13, 2).Value = "Minimum ": ws.Cells(driveSectionStart + 13, 3).Value = "kW (%)"
+        ws.Cells(driveSectionStart + 14, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(driveSectionStart + 14, 2).Value = "Maximum Power ": ws.Cells(driveSectionStart + 14, 3).Value = "kW (%)"
+        ws.Cells(driveSectionStart + 15, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(driveSectionStart + 15, 2).Value = "Motor Torque "
+        ws.Cells(driveSectionStart + 16, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(driveSectionStart + 16, 2).Value = "Rated Motor Torque": ws.Cells(driveSectionStart + 16, 3).Value = "Nm"
+        ws.Cells(driveSectionStart + 17, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(driveSectionStart + 17, 2).Value = "Reducer Reduction Ratio": ws.Cells(driveSectionStart + 17, 3).Value = "ratio "
+        ws.Cells(driveSectionStart + 18, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(driveSectionStart + 18, 2).Value = "Drive Configuration "
+
+        takeUpStart = driveSectionStart + 19
+        ' SECTION I - TAKE UP DATA
+        ws.Cells(takeUpStart, 1).Value = "TAKE UP DATA"
+        ws.Cells(takeUpStart + 1, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(takeUpStart + 1, 2).Value = "Type ": ws.Cells(takeUpStart + 1, 3).Value = "text"
+        ws.Cells(takeUpStart + 2, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(takeUpStart + 2, 2).Value = "Location ": ws.Cells(takeUpStart + 2, 3).Value = "text"
+        ws.Cells(takeUpStart + 3, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(takeUpStart + 3, 2).Value = "Cable Reeving Ratio (Trolley : Winch)": ws.Cells(takeUpStart + 3, 3).Value = "ratio "
+        ws.Cells(takeUpStart + 4, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(takeUpStart + 4, 2).Value = "Counterweight Mass": ws.Cells(takeUpStart + 4, 3).Value = "tonnes"
+        ws.Cells(takeUpStart + 5, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(takeUpStart + 5, 2).Value = "Cable Diameter ": ws.Cells(takeUpStart + 5, 3).Value = "mm"
+        ws.Cells(takeUpStart + 6, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(takeUpStart + 6, 2).Value = "Take Up Arrangement"
+
+        backstopStart = takeUpStart + 7
+        ' SECTION J - BACKSTOP
+        ws.Cells(backstopStart, 1).Value = "BACKSTOP"
+        ws.Cells(backstopStart + 1, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(backstopStart + 1, 2).Value = "Location ": ws.Cells(backstopStart + 1, 3).Value = "text"
+        ws.Cells(backstopStart + 2, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(backstopStart + 2, 2).Value = "Type ": ws.Cells(backstopStart + 2, 3).Value = "text"
+        ws.Cells(backstopStart + 3, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(backstopStart + 3, 2).Value = "Quantity ": ws.Cells(backstopStart + 3, 3).Value = "#"
+        ws.Cells(backstopStart + 4, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(backstopStart + 4, 2).Value = "Design Rating ": ws.Cells(backstopStart + 4, 3).Value = "Nm "
+
+        geometryStart = backstopStart + 5
+        ' SECTION K - GEOMETRY
+        ws.Cells(geometryStart, 1).Value = "GEOMETRY"
+        ws.Cells(geometryStart + 1, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(geometryStart + 1, 2).Value = "Conveyor Length ": ws.Cells(geometryStart + 1, 3).Value = "m"
+        ws.Cells(geometryStart + 2, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(geometryStart + 2, 2).Value = "Conveyor Height ": ws.Cells(geometryStart + 2, 3).Value = "m"
+        ws.Cells(geometryStart + 3, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(geometryStart + 3, 2).Value = "Concave Radius ": ws.Cells(geometryStart + 3, 3).Value = "m"
+        ws.Cells(geometryStart + 4, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(geometryStart + 4, 2).Value = "Convex Radius ": ws.Cells(geometryStart + 4, 3).Value = "m"
+        ws.Cells(geometryStart + 5, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(geometryStart + 5, 2).Value = "Belt Profile"
+        ws.Cells(geometryStart + 6, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(geometryStart + 6, 2).Value = "Motor Mass ": ws.Cells(geometryStart + 6, 3).Value = "kg"
+        ws.Cells(geometryStart + 7, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(geometryStart + 7, 2).Value = "Heaviest Piece for Shipping Identification": ws.Cells(geometryStart + 7, 3).Value = "text"
+        ws.Cells(geometryStart + 8, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(geometryStart + 8, 2).Value = "Heaviest Piece for Shipping Mass": ws.Cells(geometryStart + 8, 3).Value = "kg"
+        ws.Cells(geometryStart + 9, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(geometryStart + 9, 2).Value = "Largest Piece for Shipping Identification": ws.Cells(geometryStart + 9, 3).Value = "text"
+        ws.Cells(geometryStart + 10, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(geometryStart + 10, 2).Value = "Largest Piece for Shipping (L x W x H)": ws.Cells(geometryStart + 10, 3).Value = "m x m x m"
+        ws.Cells(geometryStart + 11, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(geometryStart + 11, 2).Value = "Number of Pieces Shipped": ws.Cells(geometryStart + 11, 3).Value = "No."
+
+        instrStart = geometryStart + 12
+        ' SECTION L - INSTRUMENTATION
+        ws.Cells(instrStart, 1).Value = "INSTRUMENTATION"
+        ws.Cells(instrStart + 1, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(instrStart + 1, 2).Value = "Head End Control Unit ": ws.Cells(instrStart + 1, 3).Value = "Yes/No"
+        ws.Cells(instrStart + 2, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(instrStart + 2, 2).Value = "Pre - Start Audible Alarm ": ws.Cells(instrStart + 2, 3).Value = "Yes/No"
+        ws.Cells(instrStart + 3, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(instrStart + 3, 2).Value = "Pre - Start Audible Alarm Location": ws.Cells(instrStart + 3, 3).Value = "text"
+        ws.Cells(instrStart + 4, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(instrStart + 4, 2).Value = "MCC Trip Signal ": ws.Cells(instrStart + 4, 3).Value = "Yes/No"
+        ws.Cells(instrStart + 5, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(instrStart + 5, 2).Value = "LEDs": ws.Cells(instrStart + 5, 3).Value = "Yes/No"
+        ws.Cells(instrStart + 6, 1).FormulaR1C1 = "=CHAR(64 + SUMPRODUCT((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C)))) & (ROW() - LOOKUP(2,1/((R10C1:R[-1]C<>"""")*NOT(ISFORMULA(R10C1:R[-1]C))),ROW(R10C1:R[-1]C)))": ws.Cells(instrStart + 6, 2).Value = "UPS ": ws.Cells(instrStart + 6, 3).Value = "text"
+        
+        ' Data mapping
+        ws.Cells(11, 4).Value = "Belt Conveyor"
+        ws.Cells(12, 4).Value = convName
+        ws.Cells(13, 4).Value = tsSheet.Cells(5, i * 2 + 2).Value
+        ws.Cells(14, 4).Value = summarySheet.Cells(16, i + 1).Value
+        ws.Cells(15, 4).Value = "Vendor to specify"
+        ws.Cells(16, 4).Value = "Vendor to specify"
+        ws.Cells(17, 4).Value = "Vendor to specify"
+        ws.Cells(18, 4).Value = ""
+        ws.Cells(19, 4).Formula = "=VLOOKUP(D12,'PFD Schem DWG list'!$B$2:$E$400,2,FALSE)"
+        ws.Cells(20, 4).Value = "Vendor to specify"
+        ws.Cells(21, 4).Value = "Refer to PDE-EQP-G001-EC-00002 Section 3"
+        ws.Cells(22, 4).Value = ""
+        ws.Cells(23, 4).Value = ThisWorkbook.Worksheets("Project Setup").Range("D8").Value
+        ws.Cells(24, 4).Value = tsSheet.Cells(8, i * 2 + 2).Value
+        ws.Cells(25, 4).Value = tsSheet.Cells(14, i * 2 + 2).Value
+        ws.Cells(26, 4).Value = tsSheet.Cells(10, i * 2 + 2).Value
+        ws.Cells(27, 4).Value = tsSheet.Cells(12, i * 2 + 2).Value
+        ws.Cells(28, 4).Value = tsSheet.Cells(16, i * 2 + 2).Value
+        ws.Cells(29, 4).Value = tsSheet.Cells(17, i * 2 + 2).Value
+        ws.Cells(30, 4).Value = tsSheet.Cells(17, i * 2 + 2).Value
+        
+        valD34 = tsSheet.Cells(8, i * 2 + 3).Value
+        ws.Cells(31, 4).Value = Replace(valD34, "mm", "")
+        
+        ws.Cells(32, 4).Value = "ISO5048 / DIN22101"
+        ws.Rows(32).AutoFit
+        ws.Cells(33, 4).Value = ""
+        ws.Cells(34, 4).Value = "SI Units"
+        ws.Cells(35, 4).Value = "Surface"
+        ws.Cells(36, 4).Value = summarySheet.Cells(13, i + 1).Value
+        ws.Cells(37, 4).Value = summarySheet.Cells(10, i + 1).Value
+        ws.Rows(37).AutoFit
+        ws.Cells(38, 4).Value = summarySheet.Cells(11, i + 1).Value
+        ws.Cells(39, 4).Value = ""
+        ws.Cells(40, 4).Value = tsSheet.Cells(13, i * 2 + 2).Value
+        ws.Cells(41, 4).Value = "To be determined"
+        ws.Cells(42, 4).Value = "Variable Frequency Drive"
+        ws.Cells(43, 4).Value = tsSheet.Cells(32, i * 2 + 2).Value
+        ws.Cells(44, 4).Value = "Using VFD"
+        ws.Cells(45, 4).Value = tsSheet.Cells(32, i * 2 + 3).Value
+        ws.Cells(46, 4).Value = ""
+        ws.Cells(47, 4).Value = summarySheet.Cells(79, i + 1).Value
+        ws.Cells(48, 4).Value = tsSheet.Cells(69, i * 2 + 2).Value
+        ws.Cells(49, 4).Value = tsSheet.Cells(15, i * 2 + 2).Value
+        ws.Cells(50, 4).Value = tsSheet.Cells(68, i * 2 + 2).Value
+        ws.Cells(51, 4).Value = "Vendor to specify"
+
+        rawD55 = tsSheet.Cells(70, i * 2 + 2).Value
+        numD55 = "": lettersD55 = ""
+        For j = 1 To Len(rawD55)
+            char = Mid(rawD55, j, 1)
+            If char Like "[0-9]" Or char = "." Then
+                numD55 = numD55 & char
+            ElseIf char Like "[A-Za-z]" Then
+                lettersD55 = lettersD55 & char
+            End If
+        Next j
+        ws.Cells(52, 4).Value = numD55
+
+        rawD56 = tsSheet.Cells(71, i * 2 + 2).Value
+        numD56 = ""
+        For j = 1 To Len(rawD56)
+            char = Mid(rawD56, j, 1)
+            If char Like "[0-9]" Or char = "." Then numD56 = numD56 & char
+        Next j
+        ws.Cells(53, 4).Value = numD56
+
+        If IsNumeric(numD55) And IsNumeric(numD56) Then
+            ws.Cells(54, 4).Value = Val(numD55) + Val(numD56)
+        End If
+
+        ws.Cells(55, 4).Value = lettersD55
+        ws.Cells(56, 4).Value = tsSheet.Cells(72, i * 2 + 2).Value
+        ws.Cells(57, 4).Value = summarySheet.Cells(100, i + 1).Value
+        ws.Cells(58, 4).Value = tsSheet.Cells(74, i * 2 + 2).Value
+        ws.Cells(59, 4).Value = summarySheet.Cells(471, i + 1).Value
+        ws.Cells(60, 4).Value = summarySheet.Cells(469, i + 1).Value
+        ws.Cells(61, 4).Value = ""
+
+        rawD20 = tsSheet.Cells(20, i * 2 + 2).Value
+        numD20 = ""
+        For j = 1 To Len(rawD20)
+            char = Mid(rawD20, j, 1)
+            If char Like "[0-9]" Or char = "." Then numD20 = numD20 & char
+        Next j
+        ws.Cells(62, 4).Value = tsSheet.Cells(19, i * 2 + 2).Value & " / " & numD20
+
+        rawE20 = tsSheet.Cells(20, i * 2 + 3).Value
+        numE20 = ""
+        For j = 1 To Len(rawE20)
+            char = Mid(rawE20, j, 1)
+            If char Like "[0-9]" Or char = "." Then numE20 = numE20 & char
+        Next j
+        ws.Cells(63, 4).Value = tsSheet.Cells(19, i * 2 + 3).Value & " / " & numE20
+        ws.Cells(64, 4).Value = ""
+        ws.Cells(65, 4).Value = ""
+        ws.Cells(66, 4).Value = tsSheet.Cells(76, i * 2 + 3).Value
+        ws.Cells(67, 4).Value = tsSheet.Cells(76, i * 2 + 2).Value
+        ws.Cells(68, 4).Value = tsSheet.Cells(79, i * 2 + 2).Value
+        ws.Cells(69, 4).Value = ""
+        ws.Cells(70, 4).Value = tsSheet.Cells(88, i * 2 + 3).Value
+        ws.Cells(71, 4).Value = tsSheet.Cells(77, i * 2 + 2).Value
+        ws.Cells(72, 4).Value = tsSheet.Cells(78, i * 2 + 3).Value
+        ws.Cells(73, 4).Value = tsSheet.Cells(78, i * 2 + 2).Value
+        ws.Cells(74, 4).Value = ""
+        ws.Cells(75, 4).Value = tsSheet.Cells(82, i * 2 + 3).Value
+        ws.Cells(76, 4).Value = tsSheet.Cells(82, i * 2 + 2).Value
+        ws.Cells(77, 4).Value = tsSheet.Cells(85, i * 2 + 2).Value
+        ws.Cells(78, 4).Value = tsSheet.Cells(83, i * 2 + 2).Value
+        ws.Cells(79, 4).Value = tsSheet.Cells(84, i * 2 + 3).Value
+        ws.Cells(80, 4).Value = tsSheet.Cells(84, i * 2 + 2).Value
+        ws.Cells(81, 4).Value = ""
+        
+        ' Pulley Data Mapping (G1 to GN)
+        
+        For pIdx = 1 To pulleyCount
+            rowIdx = pulleyStartRow + ((pIdx - 1) * 16)
+            
+            ' Find the quantity for this pulley block to know how many wrap angles to extract
+            Dim currentBlockQty As Integer
+            Dim validPulleyCounter As Integer
+            Dim absolutePulleyCounter As Integer
+            Dim findTypeRow As Long
+            Dim targetQtyRow As Long
+            
+            currentBlockQty = 1
+            validPulleyCounter = 0
+            absolutePulleyCounter = 0
+            targetQtyRow = startRowFound
+            
+            For findTypeRow = startRowFound To 2000
+                If LCase(Trim(summarySheet.Cells(findTypeRow, 1).Value)) = "brakes" Then Exit For
+                
+                If LCase(Trim(summarySheet.Cells(findTypeRow, 1).Value)) = "quantity" Then
+                    absolutePulleyCounter = absolutePulleyCounter + 1
+                    If IsNumeric(summarySheet.Cells(findTypeRow, i + 1).Value) And summarySheet.Cells(findTypeRow, i + 1).Value > 0 Then
+                        validPulleyCounter = validPulleyCounter + 1
+                        If validPulleyCounter = pIdx Then
+                            currentBlockQty = Val(summarySheet.Cells(findTypeRow, i + 1).Value)
+                            targetQtyRow = findTypeRow
+                            
+                            ' Update Column B label to reflect the absolute pulley type number
+                            ws.Cells(rowIdx, 2).Value = "Pulley Type " & absolutePulleyCounter
+                            Exit For
+                        End If
+                    End If
+                End If
+            Next findTypeRow
+
+            ' Wrap Angle Logic
+            wrapAngles = ""
+            lookupKey = Trim(convName)
+            
+            If wrapAngleDict.Exists(lookupKey) Then
+                For j = 1 To currentBlockQty
+                    If wrapAngleDict(lookupKey).Count > 0 Then
+                        If wrapAngles <> "" Then wrapAngles = wrapAngles & " / "
+                        wrapAngles = wrapAngles & wrapAngleDict(lookupKey)(0)
+                        wrapAngleDict(lookupKey).RemoveAt 0
+                    End If
+                Next j
+            End If
+            
+            If wrapAngles = "" Then wrapAngles = "TBC"
+            
+            ws.Cells(rowIdx + 2, 4).Value = wrapAngles
+            
+            ' Add pulley weight to bearing/plummer block weight formula
+            totalPulleyWeight = 0
+            lookupKey = Trim(convName)
+            
+            If pulleyWeightDict.Exists(lookupKey) Then
+                For j = 1 To currentBlockQty
+                    If pulleyWeightDict(lookupKey).Count > 0 Then
+                        If j = 1 And IsNumeric(pulleyWeightDict(lookupKey)(0)) Then
+                            totalPulleyWeight = pulleyWeightDict(lookupKey)(0)
+                        End If
+                        pulleyWeightDict(lookupKey).RemoveAt 0
+                    End If
+                Next j
+            End If
+
+            Dim newFormula As String
+            newFormula = "=IFNA(2*(VLOOKUP(D" & (rowIdx + 13) & ",'Bearing Mass (Do Not Print)'!$B$3:$F$100,2,FALSE)+VLOOKUP(D" & (rowIdx + 14) & ",'Bearing Mass (Do Not Print)'!$E$3:$F$100,2,FALSE))+" & CStr(totalPulleyWeight) & ", ""TBC"")"
+            ws.Cells(rowIdx + 15, 4).Formula = newFormula
+            
+            ' Isolate the rows for THIS specific pulley block
+            Dim blockStart As Long
+            Dim blockEnd As Long
+            
+            blockStart = targetQtyRow
+            For pulleyRow = targetQtyRow To 265 Step -1
+                If Trim(LCase(summarySheet.Cells(pulleyRow, 1).Value)) = "pulley type" Then
+                    blockStart = pulleyRow
+                    Exit For
+                End If
+            Next pulleyRow
+            
+            blockEnd = targetQtyRow
+            For pulleyRow = targetQtyRow + 1 To 2000
+                cellA = Trim(LCase(summarySheet.Cells(pulleyRow, 1).Value))
+                If cellA = "pulley type" Or cellA = "brakes" Then
+                    blockEnd = pulleyRow - 1
+                    Exit For
+                End If
+            Next pulleyRow
+
+            ' Map properties within this block
+            For pulleyRow = blockStart To blockEnd
+                currentLabel = Trim(LCase(summarySheet.Cells(pulleyRow, 1).Value))
+                
+                If currentLabel = "pulley type" Then
+                    ws.Cells(rowIdx, 4).Value = summarySheet.Cells(pulleyRow, i + 1).Value
+                ElseIf currentLabel = "quantity" Then
+                    ws.Cells(rowIdx + 1, 4).Value = summarySheet.Cells(pulleyRow, i + 1).Value
+                ElseIf currentLabel = "lagging type" Then
+                    ws.Cells(rowIdx + 3, 4).Value = summarySheet.Cells(pulleyRow, i + 1).Value
+                ElseIf currentLabel = "lagging thickness (mm)" Then
+                    ws.Cells(rowIdx + 4, 4).Value = summarySheet.Cells(pulleyRow, i + 1).Value
+                ElseIf currentLabel = "pulley diameter (mm)" Then
+                    ws.Cells(rowIdx + 5, 4).Value = summarySheet.Cells(pulleyRow, i + 1).Value
+                ElseIf currentLabel = "diameter with lagging (mm)" Then
+                    ws.Cells(rowIdx + 6, 4).Value = summarySheet.Cells(pulleyRow, i + 1).Value
+                ElseIf currentLabel = "face width (mm)" Then
+                    ws.Cells(rowIdx + 7, 4).Value = summarySheet.Cells(pulleyRow, i + 1).Value
+                ElseIf currentLabel = "shaft center diameter (mm)" Then
+                    ws.Cells(rowIdx + 8, 4).Value = summarySheet.Cells(pulleyRow, i + 1).Value
+                ElseIf currentLabel = "hub diameter (mm)" Then
+                    ws.Cells(rowIdx + 9, 4).Value = summarySheet.Cells(pulleyRow, i + 1).Value
+                ElseIf currentLabel = "bearing diameter (mm)" Then
+                    ws.Cells(rowIdx + 10, 4).Value = summarySheet.Cells(pulleyRow, i + 1).Value
+                ElseIf currentLabel = "shaft diameter at ls coupling (mm)" Then
+                    ws.Cells(rowIdx + 11, 4).Value = summarySheet.Cells(pulleyRow, i + 1).Value
+                ElseIf currentLabel = "bearing center distance (mm)" Then
+                    ws.Cells(rowIdx + 12, 4).Value = summarySheet.Cells(pulleyRow, i + 1).Value
+                ElseIf currentLabel = "plummer block" Then
+                    ws.Cells(rowIdx + 13, 4).Value = summarySheet.Cells(pulleyRow, i + 1).Value
+                ElseIf currentLabel = "bearing series" Then
+                    ws.Cells(rowIdx + 14, 4).Value = summarySheet.Cells(pulleyRow, i + 1).Value
+                End If
+            Next pulleyRow
+        Next pIdx
+
+        ws.Cells(driveSectionStart, 4).Value = "" ' DRIVE row
+        ws.Cells(driveSectionStart + 1, 4).Value = tsSheet.Cells(30, i * 2 + 2).Value ' H1
+        ws.Cells(driveSectionStart + 2, 4).Value = tsSheet.Cells(38, i * 2 + 2).Value ' H2
+        ws.Cells(driveSectionStart + 3, 4).Value = tsSheet.Cells(39, i * 2 + 2).Value ' H3
+        ws.Cells(driveSectionStart + 4, 4).Formula = "=D" & (driveSectionStart + 2) & "*D" & (driveSectionStart + 3) ' H4
+        ws.Cells(driveSectionStart + 5, 4).Value = tsSheet.Cells(38, i * 2 + 3).Value ' H5
+        ws.Cells(driveSectionStart + 6, 4).Value = "Vendor to specify" ' H6
+        ws.Cells(driveSectionStart + 7, 4).Value = tsSheet.Cells(41, i * 2 + 2).Value ' H7
+        ws.Cells(driveSectionStart + 8, 4).Value = tsSheet.Cells(43, i * 2 + 2).Value ' H8
+        ws.Cells(driveSectionStart + 9, 4).Value = "Vendor to specify" ' H9
+        ws.Cells(driveSectionStart + 10, 4).Value = "Vendor to specify" ' H10
+        ws.Cells(driveSectionStart + 11, 4).Value = "Vendor to specify" ' H11
+        ws.Cells(driveSectionStart + 12, 4).Value = tsSheet.Cells(22, i * 2 + 2).Value ' H12
+        ws.Cells(driveSectionStart + 13, 4).Value = "Vendor to specify" ' H13
+        ws.Cells(driveSectionStart + 14, 4).Value = tsSheet.Cells(22, i * 2 + 3).Value ' H14
+        ws.Cells(driveSectionStart + 15, 4).Value = "Vendor to specify" ' H15
+        ws.Cells(driveSectionStart + 16, 4).Value = "Vendor to specify" ' H16
+        ws.Cells(driveSectionStart + 17, 4).Value = tsSheet.Cells(51, i * 2 + 2).Value ' H17
+        ws.Cells(driveSectionStart + 18, 4).Value = "Vendor to specify" ' H18
+
+        ws.Cells(takeUpStart, 4).Value = "" ' TAKE UP row
+        ws.Cells(takeUpStart + 1, 4).Value = tsSheet.Cells(196, i * 2 + 2).Value ' I1
+        ws.Cells(takeUpStart + 2, 4).Value = "Vendor to specify" ' I2
+        ws.Cells(takeUpStart + 3, 4).Value = tsSheet.Cells(206, i * 2 + 2).Value ' I3
+        ws.Cells(takeUpStart + 4, 4).Value = tsSheet.Cells(196, i * 2 + 3).Value ' I4
+        ws.Cells(takeUpStart + 5, 4).Value = tsSheet.Cells(204, i * 2 + 3).Value ' I5
+        ws.Cells(takeUpStart + 6, 4).Value = tsSheet.Cells(198, i * 2 + 2).Value ' I6
+
+        ws.Cells(backstopStart, 4).Value = "" ' BACKSTOP row
+        Dim valJ1 As Variant
+        valJ1 = tsSheet.Cells(66, i * 2 + 2).Value
+        If Trim(CStr(valJ1)) = "-" Or Trim(CStr(valJ1)) = "--" Or Trim(CStr(valJ1)) = "---" Or Trim(CStr(valJ1)) = "" Then
+            ws.Cells(backstopStart + 1, 4).Value = "Not Applicable"
+        Else
+            ws.Cells(backstopStart + 1, 4).Value = valJ1
+        End If
+        
+        Dim valJ2init As Variant
+        valJ2init = tsSheet.Cells(65, i * 2 + 2).Value
+        If Trim(CStr(valJ2init)) = "-" Or Trim(CStr(valJ2init)) = "--" Or Trim(CStr(valJ2init)) = "---" Or Trim(CStr(valJ2init)) = "" Then
+            ws.Cells(backstopStart + 2, 4).Value = "Not Applicable"
+        Else
+            ws.Cells(backstopStart + 2, 4).Value = valJ2init
+        End If
+
+        Dim valJ3init As Variant
+        valJ3init = tsSheet.Cells(64, i * 2 + 2).Value
+        If Trim(CStr(valJ3init)) = "-" Or Trim(CStr(valJ3init)) = "--" Or Trim(CStr(valJ3init)) = "---" Or Trim(CStr(valJ3init)) = "" Then
+            ws.Cells(backstopStart + 3, 4).Value = "Not Applicable"
+        Else
+            ws.Cells(backstopStart + 3, 4).Value = valJ3init
+        End If
+        
+        Dim valJ4 As Variant
+        valJ4 = tsSheet.Cells(67, i * 2 + 2).Value
+        If Trim(CStr(valJ4)) = "-" Or Trim(CStr(valJ4)) = "--" Or Trim(CStr(valJ4)) = "---" Or Trim(CStr(valJ4)) = "" Then
+            ws.Cells(backstopStart + 4, 4).Value = "Not Applicable"
+        Else
+            ws.Cells(backstopStart + 4, 4).Value = valJ4
+        End If
+
+        ws.Cells(geometryStart, 4).Value = "" ' GEOMETRY row
+        ws.Cells(geometryStart + 1, 4).Value = tsSheet.Cells(16, i * 2 + 2).Value ' K1
+        ws.Cells(geometryStart + 2, 4).Value = "Vendor to specify" ' K2
+        ws.Cells(geometryStart + 3, 4).Value = tsSheet.Cells(24, i * 2 + 2).Value ' K3
+        ws.Cells(geometryStart + 4, 4).Value = tsSheet.Cells(26, i * 2 + 2).Value ' K4
+        ws.Cells(geometryStart + 5, 4).Value = "Vendor to specify" ' K5
+        ws.Cells(geometryStart + 6, 4).Value = "Vendor to specify" ' K6
+        ws.Cells(geometryStart + 7, 4).Value = "Vendor to specify" ' K7
+        ws.Cells(geometryStart + 8, 4).Value = "Vendor to specify" ' K8
+        ws.Cells(geometryStart + 9, 4).Value = "Vendor to specify" ' K9
+        ws.Cells(geometryStart + 10, 4).Value = "Vendor to specify" ' K10
+        ws.Cells(geometryStart + 11, 4).Value = "Vendor to specify" ' K11
+
+        ws.Cells(instrStart, 4).Value = "" ' INSTR row
+        ws.Cells(instrStart + 1, 4).Value = "Vendor to specify" ' L1
+        ws.Cells(instrStart + 2, 4).Value = "Vendor to specify" ' L2
+        ws.Cells(instrStart + 3, 4).Value = "Vendor to specify" ' L3
+        ws.Cells(instrStart + 4, 4).Value = "Vendor to specify" ' L4
+        ws.Cells(instrStart + 5, 4).Value = "Vendor to specify" ' L5
+        ws.Cells(instrStart + 6, 4).Value = "Vendor to specify" ' L6
+        
+        ' Specific overrides (Dynamically mapped relative to sections)
+        ws.Cells(driveSectionStart + 10, 4).Value = ""
+        ws.Cells(450, 4).Value = summarySheet.Cells(205, i + 1).Value ' Kept as 450 if it was deliberately outside the range
+        ws.Cells(driveSectionStart + 6, 4).Value = summarySheet.Cells(206, i + 1).Value
+        ws.Cells(driveSectionStart + 7, 4).Value = "400V"
+        ws.Cells(driveSectionStart + 9, 4).Value = "Vendor to specify"
+        ws.Cells(driveSectionStart + 11, 4).Value = summarySheet.Cells(39, i + 1).Value & " (" & summarySheet.Cells(40, i + 1).Value & ")"
+        ws.Cells(driveSectionStart + 12, 4).Value = summarySheet.Cells(37, i + 1).Value & " (" & summarySheet.Cells(38, i + 1).Value & ")"
+        ws.Cells(driveSectionStart + 13, 4).Value = summarySheet.Cells(43, i + 1).Value & " (" & summarySheet.Cells(44, i + 1).Value & ")"
+        ws.Cells(driveSectionStart + 14, 4).Value = summarySheet.Cells(41, i + 1).Value & " (" & summarySheet.Cells(42, i + 1).Value & ")"
+        ws.Cells(driveSectionStart + 15, 4).Value = ""
+        ws.Cells(driveSectionStart + 16, 4).Value = "Vendor to specify"
+        ws.Cells(driveSectionStart + 17, 4).Value = summarySheet.Cells(216, i + 1).Value
+        ws.Cells(driveSectionStart + 18, 3).Value = ""
+        ws.Cells(driveSectionStart + 18, 4).Value = ""
+        ws.Rows(driveSectionStart + 18).RowHeight = 75
+
+        ' Copy image from summarySheet overlapping cell in column i+1 (B, C, D...) at row 198
+        Set targetCell = summarySheet.Cells(198, i + 1)
+        
+        For Each shp In summarySheet.Shapes
+            If Not Intersect(shp.TopLeftCell, targetCell) Is Nothing Then
+                shpWidth = shp.Width
+                shpHeight = shp.Height
+                copySuccess = False
+                retryCount = 0
+                
+                Do While Not copySuccess And retryCount < 3
+                    If retryCount > 0 Then
+                        Debug.Print "Retrying Drive Config image for " & convName & ". Attempt " & retryCount + 1
+                        Application.Wait (Now + TimeValue("0:00:0" & retryCount)) ' Increase delay on each retry
+                    End If
+
+                    ' --- ATTEMPT COPY ---
+                    On Error Resume Next
+                    summarySheet.Activate
+                    DoEvents
+                    shp.Select
+                    Selection.Copy
+                    
+                    If err.Number = 0 Then
+                        ' --- ATTEMPT PASTE ---
+                        ws.Activate
+                        DoEvents
+                        ws.Cells(driveSectionStart + 18, 4).Select
+                        ws.Paste
+                        
+                        If err.Number = 0 Then
+                            copySuccess = True
+                        Else
+                             Debug.Print " -> Paste failed on attempt " & retryCount + 1 & ": " & err.Description
+                             err.Clear
+                        End If
+                    Else
+                        Debug.Print " -> Copy failed on attempt " & retryCount + 1 & ": " & err.Description
+                        err.Clear
+                    End If
+                    On Error GoTo 0
+                    
+                    If Not copySuccess Then retryCount = retryCount + 1
+                    DoEvents
+                Loop
+                
+                If copySuccess Then
+                    Set pastedShp = ws.Shapes(ws.Shapes.Count)
+                    Set destRange = ws.Range(ws.Cells(driveSectionStart + 18, 4), ws.Cells(driveSectionStart + 18, 9))
+                    With pastedShp
+                        .LockAspectRatio = msoTrue
+                        .Height = destRange.Height * 0.95
+                        
+                        ' If resizing by height made it too wide, resize by width instead
+                        If .Width >= destRange.Width Then
+                            .Width = destRange.Width * 0.95
+                        End If
+                        
+                        .Top = destRange.Top + (destRange.Height - .Height) / 2
+                        .Left = destRange.Left + (destRange.Width - .Width) / 2
+                    End With
+                Else
+                    Debug.Print "Failed to copy/paste Drive Configuration image for " & convName & " after 3 attempts."
+                End If
+                
+                Exit For
+            End If
+        Next shp
+        ws.Cells(takeUpStart + 1, 4).Value = summarySheet.Cells(162, i + 1).Value
+        ws.Cells(takeUpStart + 6, 4).Value = ""
+        ws.Rows(takeUpStart + 6).RowHeight = 75
+        
+        ' --- Apply Take-up Data from reports if available ---
+        If processReports And Not IsEmpty(takeUpLocationsDict) And takeUpLocationsDict.Exists(convName) Then
+            locationValue = takeUpLocationsDict(convName)
+            
+            ws.Cells(takeUpStart + 2, 4).Value = locationValue
+            updatedCount = updatedCount + 1
+            
+            ' Now find and update Take Up Arrangement image
+            arrangementSearchString = ""
+            If InStr(1, locationValue, "Head", vbTextCompare) > 0 Then
+                arrangementSearchString = "Head Arrangement"
+            ElseIf InStr(1, locationValue, "Middle", vbTextCompare) > 0 Then
+                arrangementSearchString = "Middle Arrangement"
+            ElseIf InStr(1, locationValue, "Tail", vbTextCompare) > 0 Then
+                arrangementSearchString = "Tail Arrangement"
+            End If
+            
+            If arrangementSearchString <> "" Then
+                For arrangementSourceRow = 1 To summarySheet.UsedRange.Rows.Count
+                    If Trim(LCase(summarySheet.Cells(arrangementSourceRow, 1).Value)) = LCase(arrangementSearchString) Then
+                        Set arrangementTargetCell = summarySheet.Cells(arrangementSourceRow, i + 1)
+                        
+                        For Each shp In summarySheet.Shapes
+                            If Not Intersect(shp.TopLeftCell, arrangementTargetCell) Is Nothing Then
+                                copySuccess = False
+                                retryCount = 0
+                                Set destCell = ws.Cells(takeUpStart + 6, 4)
+                                
+                                Do While Not copySuccess And retryCount < 3
+                                    If retryCount > 0 Then
+                                        Debug.Print "Retrying Take Up Arrangement image for " & convName & ". Attempt " & retryCount + 1
+                                        Application.Wait (Now + TimeValue("0:00:0" & retryCount))
+                                    End If
+                                    
+                                    ' --- ATTEMPT COPY ---
+                                    On Error Resume Next
+                                    summarySheet.Activate
+                                    DoEvents
+                                    shp.Select
+                                    Selection.Copy
+                                    
+                                    If err.Number = 0 Then
+                                        ' --- ATTEMPT PASTE ---
+                                        ws.Activate
+                                        DoEvents
+                                        destCell.Select
+                                        ws.Paste
+                                        
+                                        If err.Number = 0 Then
+                                            copySuccess = True
+                                        Else
+                                            Debug.Print " -> Paste failed on attempt " & retryCount + 1 & ": " & err.Description
+                                            err.Clear
+                                        End If
+                                    Else
+                                        Debug.Print " -> Copy failed on attempt " & retryCount + 1 & ": " & err.Description
+                                        err.Clear
+                                    End If
+                                    On Error GoTo 0
+                                    
+                                    If Not copySuccess Then retryCount = retryCount + 1
+                                    DoEvents
+                                Loop
+                                
+                                If copySuccess Then
+                                    Set pastedShp = ws.Shapes(ws.Shapes.Count)
+                                    Set destRange = ws.Range(destCell, ws.Cells(takeUpStart + 6, 9))
+                                    With pastedShp
+                                        .LockAspectRatio = msoTrue
+                                        .Height = destRange.Height * 0.95
+                                        
+                                        ' If resizing by height made it too wide, resize by width instead
+                                        If .Width >= destRange.Width Then
+                                            .Width = destRange.Width * 0.95
+                                        End If
+                                        
+                                        .Top = destRange.Top + (destRange.Height - .Height) / 2
+                                        .Left = destRange.Left + (destRange.Width - .Width) / 2
+                                    End With
+                                    updatedArrangementImageCount = updatedArrangementImageCount + 1
+                                    Debug.Print "Pasted Take Up Arrangement for " & convName
+                                Else
+                                    Debug.Print "Failed to copy/paste Take Up Arrangement image for " & convName & " after 3 attempts."
+                                End If
+                                
+                                Exit For ' Found shape
+                            End If
+                        Next shp
+                        Exit For ' Found row
+                    End If
+                Next arrangementSourceRow
+            End If
+        Else
+            ws.Cells(takeUpStart + 2, 4).Value = "TBC"
+        End If
+        Dim valI3 As Variant
+        valI3 = summarySheet.Cells(170, i + 1).Value
+        If Trim(CStr(valI3)) = "-" Or Trim(CStr(valI3)) = "--" Or Trim(CStr(valI3)) = "---" Or Trim(CStr(valI3)) = "" Then
+            ws.Cells(takeUpStart + 3, 4).Value = "Not Applicable"
+        Else
+            ws.Cells(takeUpStart + 3, 4).Value = valI3
+        End If
+        
+        Dim valI4 As Variant
+        valI4 = summarySheet.Cells(171, i + 1).Value
+        Dim strValI4 As String
+        strValI4 = Trim(CStr(valI4))
+        If strValI4 = "-" Or strValI4 = "--" Or strValI4 = "---" Or strValI4 = "" Then
+            ws.Cells(takeUpStart + 4, 4).Value = "Not Applicable"
+        ElseIf IsNumeric(valI4) Then
+            ws.Cells(takeUpStart + 4, 4).Value = valI4 / 1000
+        End If
+
+        Dim valI5 As Variant
+        valI5 = summarySheet.Cells(173, i + 1).Value
+        If Trim(CStr(valI5)) = "-" Or Trim(CStr(valI5)) = "--" Or Trim(CStr(valI5)) = "---" Or Trim(CStr(valI5)) = "" Then
+            ws.Cells(takeUpStart + 5, 4).Value = "Not Applicable"
+        Else
+            ws.Cells(takeUpStart + 5, 4).Value = valI5
+        End If
+        
+        ' Find Backstop location from Pulleys sheet
+        backstopLocation = ""
+        
+        For pSearchRow = 1 To 1000 ' Adjust range as needed
+            If Trim(pulleyDataSheet.Cells(pSearchRow, 2).Value) = pulleyLookupName Then
+                cellCVal = pulleyDataSheet.Cells(pSearchRow, 3).Value
+                If InStr(1, cellCVal, "Backstop", vbTextCompare) > 0 Then
+                    If InStr(cellCVal, "-") > 0 Then
+                        backstopLocation = Trim(Left(cellCVal, InStr(cellCVal, "-") - 1))
+                        ws.Cells(backstopStart + 1, 4).Value = backstopLocation & " Pulley"
+                        Exit For
+                    End If
+                End If
+            End If
+        Next pSearchRow
+
+        ' Find "Backstops" then "Backstop type" and "Number per Pulley"
+        foundBackstops = False
+        foundType = False
+        foundQty = False
+        
+        For bsSearchRow = 1 To 2000
+            If Trim(LCase(summarySheet.Cells(bsSearchRow, 1).Value)) = "backstops" Then
+                foundBackstops = True
+            End If
+            
+            If foundBackstops Then
+                If Not foundType And Trim(LCase(summarySheet.Cells(bsSearchRow, 1).Value)) = "backstop type" Then
+                    Dim valJ2 As Variant
+                    valJ2 = summarySheet.Cells(bsSearchRow, i + 1).Value
+                    If Trim(CStr(valJ2)) = "-" Or Trim(CStr(valJ2)) = "--" Or Trim(CStr(valJ2)) = "---" Or Trim(CStr(valJ2)) = "" Then
+                        ws.Cells(backstopStart + 2, 4).Value = "Not Applicable"
+                    Else
+                        ws.Cells(backstopStart + 2, 4).Value = valJ2
+                    End If
+                    foundType = True
+                ElseIf Not foundQty And Trim(LCase(summarySheet.Cells(bsSearchRow, 1).Value)) = "number per pulley" Then
+                    Dim valJ3 As Variant
+                    valJ3 = summarySheet.Cells(bsSearchRow, i + 1).Value
+                    If Trim(CStr(valJ3)) = "-" Or Trim(CStr(valJ3)) = "--" Or Trim(CStr(valJ3)) = "---" Or Trim(CStr(valJ3)) = "" Then
+                        ws.Cells(backstopStart + 3, 4).Value = "Not Applicable"
+                    Else
+                        ws.Cells(backstopStart + 3, 4).Value = valJ3
+                    End If
+                    foundQty = True
+                End If
+            End If
+            
+            If foundType And foundQty Then Exit For
+        Next bsSearchRow
+        
+        ws.Cells(geometryStart + 1, 4).Value = summarySheet.Cells(18, i + 1).Value
+        ws.Cells(geometryStart + 2, 4).Value = summarySheet.Cells(19, i + 1).Value
+        ws.Cells(geometryStart + 5, 4).Value = ""
+        ws.Rows(geometryStart + 5).RowHeight = 75
+        
+        ' --- Apply Conveyor Profile Image from reports if available ---
+        If processReports And Not tempSheet Is Nothing Then
+            Set destCell = ws.Cells(geometryStart + 5, 4)
+            
+            On Error Resume Next
+            Set shp = tempSheet.Shapes("Profile_" & convName)
+            If err.Number <> 0 Then
+                Debug.Print "Could not find stored Profile image for " & convName
+                err.Clear
+            Else
+                copySuccess = False
+                retryCount = 0
+                
+                Do While Not copySuccess And retryCount < 3
+                    If retryCount > 0 Then
+                        Debug.Print "Retrying Belt Profile image for " & convName & ". Attempt " & retryCount + 1
+                        Application.Wait (Now + TimeValue("0:00:0" & retryCount))
+                    End If
+                
+                    ' --- ATTEMPT COPY ---
+                    On Error Resume Next
+                    shp.Copy
+                    
+                    If err.Number = 0 Then
+                        ' --- ATTEMPT PASTE ---
+                        ws.Activate
+                        DoEvents
+                        destCell.Select
+                        ws.Paste
+                        
+                        If err.Number = 0 Then
+                            copySuccess = True
+                        Else
+                            Debug.Print " -> Paste failed on attempt " & retryCount + 1 & ": " & err.Description
+                            err.Clear
+                        End If
+                    Else
+                        Debug.Print " -> Copy failed on attempt " & retryCount + 1 & ": " & err.Description
+                        err.Clear
+                    End If
+                    On Error GoTo 0
+
+                    If Not copySuccess Then retryCount = retryCount + 1
+                    DoEvents
+                Loop
+
+                If copySuccess Then
+                    Set pastedShp = ws.Shapes(ws.Shapes.Count)
+                    Set destRange = ws.Range(destCell, ws.Cells(geometryStart + 5, 9))
+                    With pastedShp
+                        .LockAspectRatio = msoTrue
+                        .Height = destRange.Height * 0.95
+                        
+                        ' If resizing by height made it too wide, resize by width instead
+                        If .Width >= destRange.Width Then
+                            .Width = destRange.Width * 0.95
+                        End If
+                        
+                        .Top = destRange.Top + (destRange.Height - .Height) / 2
+                        .Left = destRange.Left + (destRange.Width - .Width) / 2
+                    End With
+                    updatedImageCount = updatedImageCount + 1
+                    Debug.Print "Pasted Profile image for " & convName
+                Else
+                    Debug.Print "Failed to copy/paste Belt Profile image for " & convName & " after 3 attempts."
+                End If
+            End If
+            On Error GoTo 0
+        End If
+        
+        ws.Cells(geometryStart + 6, 4).Value = "Vendor to specify"
+        ws.Cells(instrStart + 1, 4).Value = "Yes"
+        ws.Cells(instrStart + 2, 4).Value = "Yes"
+        ws.Cells(instrStart + 4, 4).Value = "Yes"
+        ws.Cells(instrStart + 5, 4).Value = "Yes"
+    Next i
+
+    Application.DisplayAlerts = True
+    Application.ScreenUpdating = True
+    Application.Calculation = xlCalculationAutomatic
+    
+    ' --- Final Cleanup & Message ---
+    If processReports Then
+        Application.DisplayAlerts = False
+        ThisWorkbook.Activate
+        tsSheet.Activate ' Activate a safe sheet before deleting
+        
+        On Error Resume Next
+        Set tempSheet = ThisWorkbook.Worksheets("TempImageSheet")
+        If Not tempSheet Is Nothing Then
+            tempSheet.Delete
+            If err.Number <> 0 Then
+                Debug.Print "Could not delete temporary sheet. It will remain hidden. Error: " & err.Description
+                err.Clear
+            End If
+        End If
+        On Error GoTo 0
+        
+        Application.DisplayAlerts = True
+        
+        MsgBox "Generated " & conveyorCount & " sheets." & vbCrLf & vbCrLf & "Updated " & updatedCount & " Take-up Locations, " & updatedImageCount & " Belt Profile images, and " & updatedArrangementImageCount & " Take Up Arrangement images from reports.", vbInformation
+    Else
+        MsgBox "Generated " & conveyorCount & " sheets.", vbInformation
+    End If
+    
+    If Not summaryWb Is Nothing Then
+        summaryWb.Close SaveChanges:=False
+    End If
+End Sub
+

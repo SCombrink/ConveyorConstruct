@@ -1,0 +1,178 @@
+Attribute VB_Name = "ClearButtons"
+Sub ClearAll()
+
+Application.DisplayAlerts = False
+Application.ScreenUpdating = False
+Application.Calculation = xlCalculationManual
+
+choice = MsgBox("Do you want to Clear All Information on the Technical Summary?", vbYesNo + vbExclamation, "Technical Summary Clear All")
+If choice = 6 Then
+
+Worksheets("Technical Summary").Activate
+
+Dim myrange As Range
+Set myrange = ThisWorkbook.Worksheets("Technical Summary").Range("D3:DS336")
+myrange.ClearContents
+myrange.Interior.ColorIndex = 2
+
+    Dim xPicRg As Range
+    Dim xPic As Picture
+    Dim xRg As Range
+    Application.ScreenUpdating = False
+    Set xRg = Range("D207:DS207")
+    For Each xPic In ActiveSheet.Pictures
+        Set xPicRg = Range(xPic.TopLeftCell.Address & ":" & xPic.BottomRightCell.Address)
+        If Not Intersect(xRg, xPicRg) Is Nothing Then xPic.Delete
+    Next
+    
+    
+    Worksheets("Drafting Table").Activate
+    Cells.Select
+    Selection.Delete Shift:=xlUp
+    Cells.Select
+    Range("B4").Activate
+    Selection.ClearContents
+    ActiveSheet.Pictures.Select
+    'ActiveSheet.Shapes.SelectAll
+    Selection.Delete
+    
+Worksheets("Belting Datasheet").Activate
+Set myrange = ThisWorkbook.Worksheets("Belting Datasheet").Range("E6:Y8")
+myrange.ClearContents
+Set myrange = ThisWorkbook.Worksheets("Belting Datasheet").Range("F11:F70")
+myrange.ClearContents
+Set myrange = ThisWorkbook.Worksheets("Belting Datasheet").Range("AC11:AC70")
+myrange.ClearContents
+
+Worksheets("Belt Cleaners Datasheet").Activate
+Set myrange = ThisWorkbook.Worksheets("Belt Cleaners Datasheet").Range("V11:V70")
+myrange.ClearContents
+
+Worksheets("Skirting Datasheet").Activate
+Set myrange = ThisWorkbook.Worksheets("Skirting Datasheet").Range("O11:O70")
+myrange.ClearContents
+
+Worksheets("Ex-Holdback Datasheet").Activate
+Set myrange = ThisWorkbook.Worksheets("Ex-Holdback Datasheet").Range("K10:K69")
+myrange.ClearContents
+Set myrange = ThisWorkbook.Worksheets("Ex-Holdback Datasheet").Range("M10:M69")
+myrange.ClearContents
+Set myrange = ThisWorkbook.Worksheets("Ex-Holdback Datasheet").Range("O10:O69")
+myrange.ClearContents
+Set myrange = ThisWorkbook.Worksheets("Ex-Holdback Datasheet").Range("P10:P69")
+myrange.ClearContents
+Set myrange = ThisWorkbook.Worksheets("Ex-Holdback Datasheet").Range("Q10:Q69")
+myrange.ClearContents
+
+Worksheets("Project Setup").Activate
+
+End If
+
+Application.DisplayAlerts = True
+Application.ScreenUpdating = True
+Application.Calculation = xlCalculationAutomatic
+
+End Sub
+
+Sub clearConvDiagram()
+Application.DisplayAlerts = False
+Application.ScreenUpdating = False
+Application.Calculation = xlCalculationManual
+
+choice = MsgBox("Do you want to Clear All Conveyor Diagrams on the Technical Summary?", vbYesNo + vbExclamation, "Technical Summary Clear All")
+If choice = 6 Then
+
+Worksheets("Technical Summary").Activate
+
+    Dim xPicRg As Range
+    Dim xPic As Picture
+    Dim xRg As Range
+    Application.ScreenUpdating = False
+    Set xRg = Range("D2:DS2")
+    For Each xPic In ActiveSheet.Pictures
+        Set xPicRg = Range(xPic.TopLeftCell.Address & ":" & xPic.BottomRightCell.Address)
+        If Not Intersect(xRg, xPicRg) Is Nothing Then xPic.Delete
+    Next
+
+Worksheets("Project Setup").Activate
+
+End If
+
+Application.DisplayAlerts = True
+Application.ScreenUpdating = True
+Application.Calculation = xlCalculationAutomatic
+
+End Sub
+
+Sub ClearDriveDiagram()
+
+Application.DisplayAlerts = False
+Application.ScreenUpdating = False
+Application.Calculation = xlCalculationManual
+
+choice = MsgBox("Do you want to Clear All Drive Diagrams on the Drive Datasheet Worksheet?", vbYesNo + vbExclamation, "Drive Diagrams Clear All")
+If choice = 6 Then
+
+Worksheets("Drives Datasheet").Activate
+
+    Dim xPicRg As Range
+    Dim xPic As Picture
+    Dim xRg As Range
+    Application.ScreenUpdating = False
+    Set xRg = Range("E27:DT27")
+    For Each xPic In ActiveSheet.Pictures
+        Set xPicRg = Range(xPic.TopLeftCell.Address & ":" & xPic.BottomRightCell.Address)
+        If Not Intersect(xRg, xPicRg) Is Nothing Then xPic.Delete
+    Next
+
+Worksheets("Project Setup").Activate
+
+End If
+
+Application.DisplayAlerts = True
+Application.ScreenUpdating = True
+Application.Calculation = xlCalculationAutomatic
+
+End Sub
+
+Sub ClearManualUpdateInfo()
+
+Application.DisplayAlerts = False
+Application.ScreenUpdating = False
+Application.Calculation = xlCalculationManual
+
+choice = MsgBox("Do you want to Clear All Manual Update Information?", vbYesNo + vbExclamation, "Clear All")
+If choice = 6 Then
+    For k = 55 To 221
+        If ThisWorkbook.Worksheets("Project Setup").Cells(k, 2).Value = 1 Then  'Check in ColB if there is a 1 and the clear cells in col F. Ther is 1's in colB font colour white
+            ThisWorkbook.Worksheets("Project Setup").Range("F" & k & ":I" & k).ClearContents
+        End If
+    Next k
+End If
+
+Application.DisplayAlerts = True
+Application.ScreenUpdating = True
+Application.Calculation = xlCalculationAutomatic
+End Sub
+
+Sub ClearHeaderDetails()
+
+Application.DisplayAlerts = False
+Application.ScreenUpdating = False
+Application.Calculation = xlCalculationManual
+
+choice = MsgBox("Do you want to Clear All Header Information?", vbYesNo + vbExclamation, "Clear All")
+If choice = 6 Then
+
+Dim myrange As Range
+Set myrange = ThisWorkbook.Worksheets("Project Setup").Range("D6:D11")
+myrange.ClearContents
+Set myrange = ThisWorkbook.Worksheets("Project Setup").Range("G8:I17")
+myrange.ClearContents
+
+End If
+
+Application.DisplayAlerts = True
+Application.ScreenUpdating = True
+Application.Calculation = xlCalculationAutomatic
+End Sub

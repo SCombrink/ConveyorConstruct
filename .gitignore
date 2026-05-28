@@ -1,0 +1,34 @@
+.aider*
+# Rust and Cargo (Backend)
+/src-tauri/target/
+**/*.rs.bk
+Cargo.lock
+
+# Node.js and Frontend Packages
+node_modules/
+dist/
+build/
+out/
+.svelte-kit/
+.next/
+.nuxt/
+
+# Environment Variables (Keep secrets out of GitHub)
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+
+# Operating System Files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# IDE and Editor Directories
+.vscode/
+.idea/
+*.suo
+*.sln
+*.sw?

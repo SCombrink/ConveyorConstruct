@@ -1,0 +1,114 @@
+Sub NormalizeExcelFile()
+   Dim filePath As Variant
+   Dim targetWB As Workbook
+   Dim ws As Worksheet
+   Dim shp As Shape
+   Dim actualHeight As Double, delta As Double, defaultHeight As Double
+   Dim targetCell As Range
+   Dim folderPath As String, oldFileName As String, newFilePath As String
+   Dim baseName As String, ext As String
+   Dim dotPos As Integer
+   Dim sheetNames As Variant
+   Dim i As Integer
+   Dim missingSheets As String
+   Dim finalMessage As String
+
+   ' 1. Prompt the user to select the file
+   filePath = Application.GetOpenFilename("Excel Files (*.xls*), *.xls*", , "Select the target Excel file")
+   
+   ' Exit if the user clicks Cancel
+   If filePath = False Then Exit Sub
+   
+   ' Optimize performance
+   Application.ScreenUpdating = False
+   Application.Calculation = xlCalculationManual
+   
+   ' 2. Open the selected file
+   Set targetWB = Workbooks.Open(filePath)
+   
+   ' 3. Define the sheets to process and the default height
+   sheetNames = Array("Summary", "Overview", "Belting Vendor Data", "Idler Vendor Data", "Motor Vendor Data", "Pulley Vendor Data")
+   defaultHeight = 15
+   missingSheets = ""
+   
+   ' 4. Loop through each sheet name in the array
+   For i = LBound(sheetNames) To UBound(sheetNames)
+       Set ws = Nothing
+       On Error Resume Next
+       Set ws = targetWB.Sheets(sheetNames(i))
+       On Error GoTo 0
+       
+       ' Process the sheet if it exists
+       If Not ws Is Nothing Then
+           
+           ' Calculate the delta for Row 1 on this specific sheet
+           actualHeight = ws.Rows(1).RowHeight
+           delta = actualHeight - defaultHeight
+           
+           ' Loop through all shapes on the sheet
+           For Each shp In ws.Shapes
+               If shp.Type = msoPicture Or shp.Type = msoLinkedPicture Then
+                   
+                   ' Move image down
+                   If delta > 0 Then
+                       shp.Top = shp.Top + delta
+                   End If
+                   
+                   Set targetCell = shp.TopLeftCell
+                   shp.LockAspectRatio = msoTrue
+                   
+                   ' Resize to fit cell with a 2-point buffer
+                   If shp.Height > targetCell.Height Then shp.Height = targetCell.Height - 2
+                   If shp.Width > targetCell.Width Then shp.Width = targetCell.Width - 2
+                   
+                   ' Center the image perfectly within its cell
+                   shp.Top = targetCell.Top + ((targetCell.Height - shp.Height) / 2)
+                   shp.Left = targetCell.Left + ((targetCell.Width - shp.Width) / 2)
+                   
+                   ' Lock to cell
+                   shp.Placement = xlMoveAndSize
+               End If
+           Next shp
+       Else
+           ' Record the missing sheet to notify the user later
+           missingSheets = missingSheets & "* " & sheetNames(i) & vbCrLf
+       End If
+   Next i
+   
+   ' 5. Construct the new file name with "_normalized" appended
+   oldFileName = targetWB.Name
+   folderPath = targetWB.Path & "\"
+   
+   ' Find where the file extension starts
+   dotPos = InStrRev(oldFileName, ".")
+   
+   If dotPos > 0 Then
+       baseName = Left(oldFileName, dotPos - 1)
+       ext = Mid(oldFileName, dotPos)
+   Else
+       baseName = oldFileName
+       ext = ""
+   End If
+   
+   newFilePath = folderPath & baseName & "_normalized" & ext
+   
+   ' 6. Save as the new file and close
+   Application.DisplayAlerts = False ' Prevents warning if the normalized file already exists
+   targetWB.SaveAs Filename:=newFilePath
+   targetWB.Close SaveChanges:=False
+   Application.DisplayAlerts = True
+   
+   ' Restore settings
+   Application.ScreenUpdating = True
+   Application.Calculation = xlCalculationAutomatic
+   
+   ' 7. Build and display the final message to the user
+   finalMessage = "File successfully processed and saved as:" & vbCrLf & newFilePath
+   
+   If missingSheets <> "" Then
+       finalMessage = finalMessage & vbCrLf & vbCrLf & "Note: The following sheets were not found and were skipped:" & vbCrLf & missingSheets
+   End If
+   
+   MsgBox finalMessage, vbInformation, "Processing Complete"
+
+End Sub

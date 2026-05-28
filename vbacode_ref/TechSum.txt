@@ -1,0 +1,1119 @@
+Attribute VB_Name = "TechSum"
+Sub POP(Optional autoRunFilePath As String = "")
+    Dim currentStep As String
+    On Error GoTo ErrorHandler
+    
+    currentStep = "Initializing and Reading File"
+    
+    Dim arrTest1, arrTest2, arrTest3, arrTest4 As Variant
+    arrTest1 = ThisWorkbook.Sheets("Formate Test").Range("A2:B121").Value
+    arrTest2 = ThisWorkbook.Sheets("Formate Test").Range("A125:B170").Value
+    arrTest3 = ThisWorkbook.Sheets("Formate Test").Range("A173:B209").Value
+    arrTest4 = ThisWorkbook.Sheets("Formate Test").Range("A212:B234").Value
+''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+''Read information
+
+    Dim SidewinderName As String
+    If autoRunFilePath = "" Then
+        Dim fileExplorer As FileDialog
+        Set fileExplorer = Application.FileDialog(msoFileDialogFilePicker)
+        fileExplorer.Title = "Choose Siderwinder Conveyor Summary"
+        fileExplorer.Filters.Clear
+        fileExplorer.Filters.Add "Excel File", "*.xls*", 1            'Filter for excel file
+        fileExplorer.AllowMultiSelect = False                                  'To allow or disable to multi select
+        fileExplorer.InitialFileName = ThisWorkbook.Path                       'Default Path - taking path of where workbook is saved
+        fileExplorer.InitialView = msoFileDialogViewDetails             'Open with details
+    
+        If fileExplorer.Show = -1 Then 'Any file is selected
+            SidewinderName = fileExplorer.SelectedItems.Item(1)
+        Else
+            Exit Sub
+        End If
+    Else
+        SidewinderName = autoRunFilePath
+    End If
+
+    If SidewinderName <> "" Then
+            Application.DisplayAlerts = False
+            Application.ScreenUpdating = False
+            Application.Calculation = xlCalculationManual
+            Application.EnableEvents = False ' SPEED UP: Disables background macros from firing during generation
+
+            Application.StatusBar = "Opening Sidewinder export file..."
+
+            Dim arr As Variant, sizeI As Integer, sizeJ As Integer, i As Integer, j As Integer, result As String
+            Dim HC As String, RowNumber, ConveyorName As String
+            Dim BWi, Classi, T1i, ConveyorChar As Integer
+
+            Workbooks.Open SidewinderName
+            Worksheets("Summary").Activate
+
+            sizeJ = WorksheetFunction.CountA(Rows(1))
+            sizeI = WorksheetFunction.CountA(Columns(1)) + 1
+            arr = Range("A1:BI" & CStr(sizeI)).Value
+
+            Dim arrP, arrLoadCase As Variant
+            Dim PulleyBegin, PulleyEnd, pulleyCount, MaxPulley, MinPulley, PulleySize, PulleyRows, Pulleycol As Integer
+            Dim MaxPulleyT1, MaxPulleyT2, MaxPulleyWrap, LoadcaseRows As Integer
+
+            Application.StatusBar = "Reading Pulley & Load Case data into memory..."
+            Worksheets("Pulleys").Activate
+            PulleyRows = Range("a10000").End(xlUp).Row          'count amount of rows in pulley tab
+            arrP = Range("A1:AS" & CStr(PulleyRows)).Value      'initialize pulley tab into array
+
+            Worksheets("Load Cases").Activate
+            LoadcaseRows = Range("a10000").End(xlUp).Row          'count amount of rows in load case tab
+            arrLoadCase = Range("A1:S" & CStr(LoadcaseRows)).Value      'initialize Load case tab into array
+
+            ActiveWorkbook.Close
+'''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+'''Verify information
+            currentStep = "Verifying File Format"
+            Dim SWStatus As Boolean, CriticalStatus As Boolean
+            Dim ProblemArea As String, ProblemAreaPulleysheet As String, ProblemAreatext As String
+
+            SWStatus = True
+            CriticalStatus = True
+            ProblemArea = ""
+            ProblemAreaPulleysheet = ""
+            ProblemAreatext = ""
+
+            If arrP(1, 5) <> "Pulley Type" Then                    'Check if pulleys tab is still correct
+                ProblemAreaPulleysheet = ProblemAreaPulleysheet & " Column E on Pulleys Worksheet should be Pulley Type."
+                CriticalStatus = False
+            ElseIf arrP(1, 7) <> "Wrap Angle (deg)" Then
+                ProblemAreaPulleysheet = ProblemAreaPulleysheet & " Column G on Pulleys Worksheet should be Wrap Angle (deg)."
+                CriticalStatus = False
+            ElseIf arrP(1, 43) <> "Running T1 (kN)" Then
+                ProblemAreaPulleysheet = ProblemAreaPulleysheet & " Column AQ on Pulleys Worksheet should be Running T1 (kN)."
+                CriticalStatus = False
+            ElseIf arrP(1, 44) <> "Running T2 (kN)" Then
+                ProblemAreaPulleysheet = ProblemAreaPulleysheet & " Column AR on Pulleys Worksheet should be Running T2 (kN)."
+                CriticalStatus = False
+            End If
+
+            ProblemAreatext = ProblemArea & ProblemAreaPulleysheet
+
+            If CriticalStatus = False And SWStatus = False Then
+                If autoRunFilePath = "" Then x = MsgBox("Sidewinder File is not in correct format. " & ProblemAreatext & " Please contact to update the Tool to the new Sidewinder format", vbCritical)
+                GoTo FastExit
+            ElseIf SWStatus = False And CriticalStatus = True Then
+                If autoRunFilePath = "" Then x = MsgBox("Sidewinder File did change but changes wouldn't affect Conveyor Tool, the program should work as planned", vbExclamation)
+            End If
+
+''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+''''Determine amount of charaters in conveyor number
+            currentStep = "Determining Conveyor Number Logic"
+            Dim ConveyorCharTest As Boolean
+            ConveyorCharTest = True
+            If InStr(arr(1, 2), " ") > 0 Then
+                ConveyorChar = InStr(arr(1, 2), " ") - 1
+            Else
+                ConveyorChar = Len(CStr(arr(1, 2)))
+            End If
+
+            For j = 3 To sizeJ
+                Dim tempChar As Integer
+                If InStr(arr(1, j), " ") > 0 Then
+                    tempChar = InStr(arr(1, j), " ") - 1
+                Else
+                    tempChar = Len(CStr(arr(1, j)))
+                End If
+                If Not tempChar = ConveyorChar Then
+                    ConveyorCharTest = False
+               End If
+            Next j
+
+            If autoRunFilePath = "" Then
+                If ConveyorCharTest = True Then
+                    ConveyorChar = InputBox("Is there " & CStr(ConveyorChar) & " characters in conveyor number?" & "Your conveyor number for the first conveyor is " & CStr(Left(arr(1, 2), ConveyorChar)), "Amount of Characters in Conveyor Number", ConveyorChar)
+                Else
+                    ConveyorChar = InputBox("Please specify how many characters there is in the conveyor number ", "Amount of Characters in Conveyor Number", ConveyorChar)
+                End If
+            End If
+
+''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+''''Populate Technical Summary Worksheet
+            Dim StartTime As Double
+            Dim SecondsElapsed As Double
+            StartTime = Timer
+
+            ThisWorkbook.Worksheets("Technical Summary").Activate
+
+            'Conveyor Number
+            For j = 2 To sizeJ
+                If InStr(arr(1, j), " ") > 0 Then
+                    Cells(3, j * 2).Value = CStr(Left(arr(1, j), InStr(arr(1, j), " ") - 1))
+                Else
+                    Cells(3, j * 2).Value = CStr(arr(1, j))
+                End If
+            Next j
+                
+            'Conveyor Name
+            For j = 2 To sizeJ
+                Cells(4, j * 2).Value = CStr(arr(1, j))
+            Next j
+
+            'Conveyor Revision
+            For j = 2 To sizeJ
+                result = CStr(arr(1, j))
+                Dim localConvChar As Integer
+                If InStr(result, " ") > 0 Then
+                    localConvChar = InStr(result, " ") - 1
+                Else
+                    localConvChar = Len(result)
+                End If
+                
+                If InStr(1, result, "rev", vbTextCompare) <> 0 Then
+                    Cells(5, j * 2).Value = Trim(Mid(result, localConvChar + 1, InStr(1, result, "rev", vbTextCompare) - localConvChar - 2))
+                Else
+                    Cells(5, j * 2).Value = Trim(Mid(result, localConvChar + 1))
+                End If
+            Next j
+
+
+''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+'   Material
+            For j = 2 To sizeJ
+                Application.StatusBar = "Processing data for Conveyor " & (j - 1) & " of " & (sizeJ - 1) & "..."
+                currentStep = "Populating generic specifications for Conveyor: " & Cells(4, j * 2).Value
+            Next j
+
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Material Type") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(8, j * 2).Value = CStr(arr(i, j))
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            '       Maximum Lump Size (mm)
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Maximum Lump Size") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(8, (j * 2) + 1).Value = CStr(arr(i, j)) & "mm"
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            'Temperature Range
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Ambient Temperature Range") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(9, (j * 2) + 1).Value = CStr(arr(i, j))
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            'BULK DENSITY FOR VOLUMETRIC FILL
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Density (kg/m") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(10, j * 2).Value = CStr(arr(i, j))
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            '   Surcharge Angle
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Surcharge Angle") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(12, j * 2).Value = CStr(arr(i, j))
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            '   Duty
+            For j = 2 To sizeJ
+                Cells(13, j * 2).Value = "7 Days / 24 Hours"
+            Next j
+
+            ' Design Capacity (wet)
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Tonnage (t/h)") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(14, j * 2).Value = CStr(arr(i, j))
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            ' Belt speed
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Belt Speed (m/s)") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(15, j * 2).Value = CStr(arr(i, j))
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            'CONVEYOR LENGTH (Pulley Centres) - Initial / Final
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Length (m)") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(16, j * 2).Value = CStr(arr(i, j))
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            'Lift
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Height (m)") > 0 Then
+                    For j = 2 To sizeJ
+                        If CStr(arr(i, j)) = "0.0" Or CStr(arr(i, j)) = "0" Then
+                            Cells(17, j * 2).Value = "0 m"
+                        Else
+                            Cells(17, j * 2).Value = CStr(arr(i, j))
+                        End If
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            '%CEMA Area
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "%CEMA Area") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(18, (j * 2) + 1).Value = CStr(arr(i, j))
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            'Tension(T1)
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Maximum tension (kN)") > 0 Then
+                    T1i = i
+                    For j = 2 To sizeJ
+                     Cells(19, j * 2).Value = CStr(arr(i, j))
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            'Tension(T2)
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Minimum tension (kN)") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(19, (j * 2) + 1).Value = CStr(arr(i, j))
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            'TENSIONS (T1) Momentary
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, " Momentary") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(20, j * 2).Value = CStr(arr(i + 1, j))
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            'TENSIONS (T2) Momentary
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, " Momentary") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(20, (j * 2) + 1).Value = CStr(arr(i + 3, j))
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            'Full load demand power
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Full demand power (kW)") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(22, j * 2).Value = CStr(arr(i, j))
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            'Max demand power
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Max demand power (kW)") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(22, j * 2 + 1).Value = CStr(arr(i, j))
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+'''''''''''''''Coveyor Drive
+            currentStep = "Populating Conveyor Drive Information"
+            
+            'Type of start
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Motor Type") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(30, j * 2).Value = CStr(arr(i, j))
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            'Duty
+            For j = 2 To sizeJ
+                Cells(31, j * 2).Value = "S1"
+            Next j
+
+            'STARTING / STOPPING TIME
+            For j = 2 To sizeJ
+                COnname = CStr(arr(3, j))  'Row 3 is still Conveyor Name in new format
+                For i = 1 To LoadcaseRows
+                    If arrLoadCase(i, 1) = COnname Then
+                        Cells(32, j * 2).Value = CStr(arrLoadCase(i, 18))
+                        Cells(32, (j * 2) + 1).Value = CStr(arrLoadCase(i, 19))
+                        Exit For
+                    End If
+                Next i
+            Next j
+
+            'Start/hr
+            For j = 2 To sizeJ
+                Cells(33, (j * 2) + 1).Value = "7"
+            Next j
+
+            'Drive inclination
+            For j = 2 To sizeJ
+                Cells(34, j * 2).Value = "Horizontal"
+            Next j
+
+            'MOunting
+            For j = 2 To sizeJ
+                Cells(35, j * 2).Value = "Shaft"
+            Next j
+
+            'Rating
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Nameplate Rating per Motor (kW)") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(38, j * 2).Value = CStr(arr(i, j))
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            'Speed
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Synchronous RPM") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(38, 1 + (j * 2)).Value = CStr(arr(i, j))
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            'Quantity
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Total Number of Motors") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(39, j * 2).Value = CStr(arr(i, j))
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            'Mounting
+            For j = 2 To sizeJ
+                Cells(40, (j * 2) + 1).Value = "Foot"
+            Next j
+
+            'No.of Poles
+            For j = 2 To sizeJ
+                Cells(41, (j * 2) + 1).Value = "4"
+            Next j
+
+            'Motor Efficiency
+            For j = 2 To sizeJ
+                Cells(43, j * 2).Value = "IE3"
+            Next j
+
+            'Ingress Protection
+            For j = 2 To sizeJ
+                Cells(43, (j * 2) + 1).Value = "IP55"
+            Next j
+
+            'Insulation Class
+            For j = 2 To sizeJ
+                Cells(44, j * 2).Value = "F"
+            Next j
+
+''''''Gearbox(Reducer)
+            'Quantinty
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Number of Motors") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(46, j * 2).Value = Cells(39, j * 2).Value
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            'Type
+            For j = 2 To sizeJ
+                Cells(47, j * 2).Value = "Bevel Helical"
+            Next j
+
+            'Input speed
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Synchronous RPM") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(48, j * 2).Value = CStr(arr(i, j))
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            'Output Speed
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Pulley Shaft RPM") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(49, j * 2).Value = CStr(arr(i, j))
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            'Output shaft type
+            For j = 2 To sizeJ
+                Cells(50, j * 2).Value = "Solid"
+            Next j
+
+            'QTY
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Total Number of Motors") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(50, (j * 2) + 1).Value = CStr(2)
+                    Next j
+                    Exit For
+             End If
+             Next i
+
+            'Nominal Ratio
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Reducer Ratio") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(51, j * 2).Value = CStr(arr(i, j))
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            'Handeling / Rotation
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Orientation") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(52, j * 2).Value = CStr(arr(i, j))
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            'Service factor Absorbed
+            For j = 2 To sizeJ
+                Cells(53, j * 2).Value = "-"
+            Next j
+
+            'Service factor Installed
+            For j = 2 To sizeJ
+                Cells(53, (j * 2) + 1).Value = "1.75"
+            Next j
+
+''''''High speed coupling
+            'Quantity
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Number of Motors") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(54, j * 2).Value = Cells(39, j * 2).Value
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            'Type
+            For j = 2 To sizeJ
+                If Cells(30, j * 2).Value = "VFD" Then
+                    Cells(55, j * 2).Value = "Alignment Free"       'Changed to Alignment Free for the Jansen Project
+                ElseIf Cells(30, j * 2).Value = "SC" Then
+                    Cells(55, j * 2).Value = "Flexible Coupling"
+                Else:
+                    Cells(55, j * 2).Value = Cells(30, j * 2).Value
+                End If
+            Next j
+
+'''''Low speed coupling
+            'Quantity
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Number of Motors") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(57, j * 2).Value = Cells(39, j * 2).Value
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            'Type
+            For j = 2 To sizeJ
+                Cells(58, j * 2).Value = "Solid Flange"
+            Next j
+
+''''''''Brake
+            'Quantity
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Total number of brake pulleys") > 0 Then
+                    For j = 2 To sizeJ
+                        Cells(60, j * 2).Value = CStr(arr(i, j))
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            'Type
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Brake Type") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(61, j * 2).Value = CStr(arr(i, j))
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            'Torque(@ Gearbox output shaft)
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Nameplate Rating per Brake (N m)") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(63, j * 2).Value = CStr(arr(i, j))
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+'''''Holdback
+            'Quantity
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Total number of Backstops") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(64, j * 2).Value = CStr(arr(i, j))
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            'Torque(@ Gearbox output shaft)
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Nameplate Rating (N m)") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(67, j * 2).Value = CStr(arr(i, j))
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+''''''Belting
+            currentStep = "Calculating Belting & Idler parameters"
+            Application.StatusBar = currentStep & "..."
+
+            'Width
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Belt Width (mm)") > 0 Then
+                    BWi = i
+                    For j = 2 To sizeJ
+                     Cells(68, j * 2).Value = CStr(arr(i, j))
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            'Class
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Belt Rating (N/mm)") > 0 Then
+                    Classi = i
+                    For j = 2 To sizeJ
+                     Cells(69, j * 2).Value = CStr(arr(i, j))
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            'Plies
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Number of Fabric Plys in Belt") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(69, (j * 2) + 1).Value = CStr(arr(i, j))
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            'Top cover
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Top Cover Thickness (mm)") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(70, j * 2).Value = CStr(arr(i, j)) & " / M"
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            'Bottom cover
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Bottom Cover Thickness (mm)") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(71, (j * 2)).Value = CStr(arr(i, j)) & " / M"
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            'Mass
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Weight (kg/m)") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(72, j * 2).Value = CStr(arr(i, j))
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            'BELT SAFTY FACTOR
+            For j = 2 To sizeJ
+                If BWi > 0 And T1i > 0 And Classi > 0 Then
+                    result = (arr(Classi, j) / ((arr(T1i, j) / arr(BWi, j)))) / 1000
+                    Cells(73, j * 2).Value = result
+                End If
+            Next j
+
+            'LENGTH
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Total Required Belt Length (m)") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(74, j * 2).Value = CStr(arr(i, j))
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+''''''''''Idlers
+            Dim IdlerIndex As Integer, IdlerAmount As Integer, countIdler As Integer
+            Dim IdlerBegin, IdlerEnd, IdlerCount, IdlerType As Integer
+
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Idler Set Data") > 0 Then
+                    IdlerBegin = i
+                    Exit For
+            End If
+            Next i
+
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Take-up Details") > 0 Then
+                    IdlerEnd = i
+                    Exit For
+            End If
+            Next i
+
+            If IdlerBegin > 0 And IdlerEnd > IdlerBegin Then
+                IdlerCount = ((IdlerEnd - 1) - IdlerBegin) / 17
+
+                For j = 2 To sizeJ
+                    For i = 1 To IdlerCount
+                        IdlerType = CInt(arr((IdlerBegin + 1) + (i * 17) - 17, j))
+                        If Not IsEmpty(IdlerType) Then
+                            Cells(76 + (IdlerType * 6) - 6, (j * 2)).Value = CStr(arr((IdlerBegin + 5) + (17 * i) - 17, j))      'TROUGHING ANGLE
+                            Cells(76 + (IdlerType * 6) - 6, (j * 2) + 1).Value = CStr(arr((IdlerBegin + 4) + (17 * i) - 17, j))  'NO. OF ROLLS
+                            Cells(77 + (IdlerType * 6) - 6, (j * 2)).Value = CStr(arr((IdlerBegin + 9) + (17 * i) - 17, j))      'ROLL DIAMETER
+                            Cells(78 + (IdlerType * 6) - 6, (j * 2)).Value = CStr(arr((IdlerBegin + 11) + (17 * i) - 17, j))     'SHAFT DIAMETER
+                            Cells(78 + (IdlerType * 6) - 6, (j * 2) + 1).Value = CStr(arr((IdlerBegin + 10) + (17 * i) - 17, j)) 'BEARING
+                            Cells(79 + (IdlerType * 6) - 6, (j * 2)).Value = CStr(arr((IdlerBegin + 7) + (17 * i) - 17, j))      'SPACING
+                            Cells(79 + (IdlerType * 6) - 6, (j * 2) + 1).Value = CStr(arr((IdlerBegin + 6) + (17 * i) - 17, j))  'QUANTITY
+                        End If
+                    Next i
+                Next j
+            End If
+
+''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+'''''Take-Up
+            currentStep = "Populating Take-Up dimensions"
+
+            'Type
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Take-up Details") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(196, j * 2).Value = CStr(arr(i + 1, j))
+                    Next j
+                    Exit For
+                End If
+            Next i
+
+            'Mass
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Take-up Mass (kg)") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(196, (j * 2) + 1).Value = CStr(arr(i, j))
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            'Carriage travel
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Required displacement (m)") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(197, j * 2).Value = CStr(arr(i, j))
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+            'rope tension
+            For i = 1 To sizeI
+                result = CStr(arr(i, 1))
+                If InStr(1, result, "Cable Tension (kN)") > 0 Then
+                    For j = 2 To sizeJ
+                     Cells(199, j * 2).Value = CStr(arr(i, j))
+                    Next j
+                    Exit For
+            End If
+            Next i
+
+''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+'Schematic
+            currentStep = "Inserting Take-Up Schematics"
+            Application.StatusBar = "Searching for Schematic Images..."
+            
+            Dim myPic As Shape
+            Dim PictureLoc As String
+            Dim PulleyCounti As Integer
+            Dim TakeUpFolder As String
+            Dim s As Shape
+            Dim fso As Object
+            Set fso = CreateObject("Scripting.FileSystemObject")
+
+            Set xRg = Range("D207:DS207")
+            For Each xPic In ActiveSheet.Pictures
+                Set xPicRg = Range(xPic.TopLeftCell.Address & ":" & xPic.BottomRightCell.Address)
+                If Not Intersect(xRg, xPicRg) Is Nothing Then xPic.Delete
+            Next
+
+            ' Define Default path
+            TakeUpFolder = ThisWorkbook.Path & Application.PathSeparator & "Diagrams" & Application.PathSeparator & "Take-Up"
+
+            ' UX IMPROVEMENT: Check if default Folder Exists. If not, prompt user.
+            If Not fso.folderExists(TakeUpFolder) Then
+                MsgBox "Could not automatically find your Take-Up Diagrams." & vbCrLf & vbCrLf & _
+                       "Default expected location:" & vbCrLf & TakeUpFolder & vbCrLf & vbCrLf & _
+                       "Please click OK to browse and select the correct folder manually.", vbInformation, "Select Folder"
+                       
+                With Application.FileDialog(msoFileDialogFolderPicker)
+                    .Title = "Select Take-Up Diagrams Folder"
+                    If .Show = -1 Then
+                        TakeUpFolder = .SelectedItems(1)
+                    Else
+                        If autoRunFilePath = "" Then MsgBox "No folder selected. Schematic images will be skipped.", vbExclamation, "Skipping Images"
+                        TakeUpFolder = ""
+                    End If
+                End With
+            End If
+
+            If TakeUpFolder <> "" Then
+                For i = 1 To sizeI
+                    result = CStr(arr(i, 1))
+                    If InStr(1, result, "Total number of Pulleys") > 0 Then
+                        PulleyCounti = i
+                        Exit For
+                    End If
+                Next i
+                   
+                For i = 1 To sizeI
+                    result = CStr(arr(i, 1))
+                    If InStr(1, result, "Take-up Details") > 0 Then
+                        For j = 2 To sizeJ
+                         Set xRg = Range(Split(Cells(27, (j * 2)).Address, "$")(1) & "207:" & Split(Cells(27, (j * 2) + 1).Address, "$")(1) & "207")
+                         
+                         PictureLoc = TakeUpFolder & Application.PathSeparator & CStr(arr(i + 1, j)) & ".png"
+                         
+                            If PulleyCounti > 0 Then
+                                If arr(i + 1, j) = "Gravity" And arr(PulleyCounti, j) = 5 Then
+                                    PictureLoc = TakeUpFolder & Application.PathSeparator & "Vertical Gravity.png"
+                                End If
+                            End If
+                            
+                            ' Bypass Dir() to avoid OneDrive/Mac errors. Attempt direct insertion.
+                            Set s = Nothing
+                            On Error Resume Next
+                            Set s = ActiveSheet.Shapes.AddPicture(PictureLoc, False, True, xRg.Left, xRg.Top, -1, -1)
+                            On Error GoTo ErrorHandler ' Turn error handling back on immediately
+                            
+                            If Not s Is Nothing Then
+                                If s.Height > 0 And xRg.Height > 0 Then
+                                    PicWtoHRatio = s.Width / s.Height
+                                    RangeWtoHRatio = xRg.Width / xRg.Height
+                                    If RangeWtoHRatio > 0 Then
+                                        If PicWtoHRatio / RangeWtoHRatio > 1 Then
+                                            s.Width = xRg.Width
+                                            s.Height = (xRg.Width / PicWtoHRatio) - 2
+                                        Else
+                                            s.Height = xRg.Height
+                                            s.Width = (xRg.Height * PicWtoHRatio) - 2
+                                        End If
+                                        s.Left = xRg.Left + (xRg.Width - s.Width) / 2
+                                        s.Top = xRg.Top + (xRg.Height - s.Height) / 2
+                                    End If
+                                End If
+                            End If
+                            
+                        Next j
+                        Exit For
+                    End If
+                Next i
+            End If
+
+
+''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+'''''''''''''''''''''Pulleys
+            currentStep = "Populating detailed Pulley constraints"
+            Application.StatusBar = currentStep & "..."
+            
+            MaxPulley = 0
+            MinPulley = 500000
+
+            Dim PulleyQty(1 To 20) As Integer
+            Dim PulleyMaxT1(1 To 20) As Double
+            Dim PulleyMaxT2(1 To 20) As Double
+            Dim PulleyMaxWrap(1 To 20) As Double
+            Dim pIdx As Integer
+
+            For j = 2 To sizeJ
+                ' Reset counters per conveyor
+                For pIdx = 1 To 20
+                    PulleyQty(pIdx) = 0
+                    PulleyMaxT1(pIdx) = 0
+                    PulleyMaxT2(pIdx) = 0
+                    PulleyMaxWrap(pIdx) = 0
+                Next pIdx
+
+                For k = 2 To PulleyRows
+                    ' Match the "Filename" (Col B / Index 2) which includes the 'Rev' string
+                    If CStr(arrP(k, 2)) = Cells(4, j * 2).Value Then
+                        If IsNumeric(arrP(k, 5)) And arrP(k, 5) <> "" Then
+                            pulleyType = CInt(arrP(k, 5))
+                            
+                            If pulleyType >= 1 And pulleyType <= 20 Then
+                                ' First time seeing this PulleyType -> populate static dimensions
+                                If PulleyQty(pulleyType) = 0 Then
+                                    Cells(220 + (pulleyType * 8) - 8, (j * 2)).Value = CStr(arrP(k, 10)) & " / " & CStr(arrP(k, 15))
+                                    Cells(220 + (pulleyType * 8) - 8, (j * 2) + 1).Value = CStr(arrP(k, 16))
+                                    Cells(221 + (pulleyType * 8) - 8, (j * 2)).Value = CStr(arrP(k, 17)) & " / - / " & CStr(arrP(k, 19))
+                                    Cells(222 + (pulleyType * 8) - 8, (j * 2)).Value = ""
+                                    Cells(222 + (pulleyType * 8) - 8, (j * 2) + 1).Value = CStr(arrP(k, 17))
+                                    Cells(224 + (pulleyType * 8) - 8, (j * 2)).Value = CStr(arrP(k, 12))
+                                    Cells(224 + (pulleyType * 8) - 8, (j * 2) + 1).Value = CStr(arrP(k, 13)) & "mm / Diamond"
+                                    Cells(225 + (pulleyType * 8) - 8, (j * 2)).Value = CStr(arrP(k, 21))
+                                End If
+                                
+                                ' Update Quantity
+                                PulleyQty(pulleyType) = PulleyQty(pulleyType) + 1
+                                Cells(219 + (pulleyType * 8) - 8, (j * 2)).Value = CStr(PulleyQty(pulleyType))
+                                
+                                ' Find Maximums
+                                If IsNumeric(arrP(k, 43)) Then
+                                    If CDbl(arrP(k, 43)) > PulleyMaxT1(pulleyType) Then PulleyMaxT1(pulleyType) = CDbl(arrP(k, 43))
+                                End If
+                                If IsNumeric(arrP(k, 44)) Then
+                                    If CDbl(arrP(k, 44)) > PulleyMaxT2(pulleyType) Then PulleyMaxT2(pulleyType) = CDbl(arrP(k, 44))
+                                End If
+                                If IsNumeric(arrP(k, 7)) Then
+                                    If CDbl(arrP(k, 7)) > PulleyMaxWrap(pulleyType) Then PulleyMaxWrap(pulleyType) = CDbl(arrP(k, 7))
+                                End If
+                                
+                                ' Re-write maximums
+                                Cells(225 + (pulleyType * 8) - 8, (j * 2) + 1).Value = CStr(PulleyMaxT1(pulleyType)) & " kN / " & CStr(PulleyMaxT2(pulleyType)) & " kN"
+                                Cells(226 + (pulleyType * 8) - 8, (j * 2)).Value = CStr(PulleyMaxWrap(pulleyType))
+                                
+                                If IsNumeric(arrP(k, 14)) Then
+                                    PulleySize = CInt(arrP(k, 14))
+                                    If PulleySize > MaxPulley Then MaxPulley = PulleySize
+                                    If PulleySize < MinPulley Then MinPulley = PulleySize
+                                End If
+                            End If
+                        End If
+                    End If
+                Next k
+                
+                If MaxPulley <> 0 Then Cells(315, j * 2).Value = CStr(MaxPulley)
+                If MinPulley <> 500000 Then Cells(315, (j * 2) + 1).Value = CStr(MinPulley)
+                
+                MaxPulley = 0
+                MinPulley = 500000
+            Next j
+
+''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+'''''''''''''''''''''Belt Cleaners
+            currentStep = "Adding Belt Cleaner generic specs"
+
+'''''''''''Primary
+             For j = 2 To sizeJ
+                Cells(316, j * 2).Value = "1"
+                Cells(317, (j * 2) + 1).Value = "Polyurethane"
+                Cells(318, j * 2).Value = "Head Pulley"
+            Next j
+
+'''''''''''Secondary
+             For j = 2 To sizeJ
+                Cells(319, j * 2).Value = "1"
+                Cells(320, (j * 2) + 1).Value = "Tungsten"
+                Cells(321, j * 2).Value = "Head Pulley"
+            Next j
+
+'''''''''''Ploughs
+             For j = 2 To sizeJ
+                Cells(322, j * 2).Value = "1"
+                Cells(323, j * 2).Value = "V-Plough"
+                Cells(323, (j * 2) + 1).Value = "Polyurethane"
+            Next j
+
+''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+'''''''''''''''''''''Other equipment
+'''''''''''Skirting
+            For j = 2 To sizeJ
+                Cells(336, j * 2).Value = "Keyskirt size 3 or Equivalent"
+            Next j
+
+            ''Hold back Type
+            For j = 2 To sizeJ
+                If Cells(64, j * 2).Value = "-" Or Cells(64, j * 2).Value = "0" Or Cells(64, j * 2).Value = "" Then
+                    Cells(65, j * 2).Value = "-"
+                ElseIf Cells(67, j * 2).Value > 15000 Then
+                    Cells(65, j * 2).Value = "External"
+                ElseIf Cells(67, j * 2).Value <= 15000 Then
+                    Cells(65, j * 2).Value = "Internal"
+                End If
+            Next j
+
+''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+' SPEED IMPROVEMENT: Bulk Array Formatting for Blank Cells
+            currentStep = "Applying final formatting to blank cells"
+            Application.StatusBar = "Finalizing Sheet Formatting (This takes a moment)..."
+
+            Dim endCol As Integer
+            endCol = ((sizeJ - 1) * 2) + 3
+            Dim formatRng As Range
+            Set formatRng = Range(Cells(6, 4), Cells(336, endCol))
+            
+            ' 1. Fill blanks with dashes in RAM (Extremely fast)
+            Dim vFormat As Variant
+            vFormat = formatRng.Value
+            
+            Dim r As Integer, c As Integer
+            For r = 1 To UBound(vFormat, 1)
+                For c = 1 To UBound(vFormat, 2)
+                    If IsEmpty(vFormat(r, c)) Or vFormat(r, c) = "" Or vFormat(r, c) = "-" Then
+                        vFormat(r, c) = "-"
+                    End If
+                Next c
+            Next r
+            
+            ' Write array back to the sheet simultaneously
+            formatRng.Value = vFormat
+            
+            ' 2. Apply grey background ONLY to cells with a dash
+            For r = 6 To 336
+                For c = 4 To endCol
+                    If Cells(r, c).Value = "-" Then
+                         Cells(r, c).Interior.ColorIndex = 15
+                    End If
+                Next c
+            Next r
+
+''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+FastExit:
+            Application.DisplayAlerts = True
+            Application.ScreenUpdating = True
+            Application.Calculation = xlCalculationAutomatic
+            Application.EnableEvents = True
+            Application.StatusBar = False ' Clear the status bar
+
+            If autoRunFilePath = "" Then
+                SecondsElapsed = Round(Timer - StartTime, 2)
+                MsgBox "This code ran successfully in " & SecondsElapsed & " seconds", vbInformation, "Success"
+            End If
+
+    End If
+    
+Exit Sub
+
+ErrorHandler:
+    ' UX IMPROVEMENT: Descriptive error catching
+    Application.DisplayAlerts = True
+    Application.ScreenUpdating = True
+    Application.Calculation = xlCalculationAutomatic
+    Application.EnableEvents = True
+    Application.StatusBar = False
+    
+    MsgBox "An error occurred during process: " & vbCrLf & _
+           "> " & currentStep & vbCrLf & vbCrLf & _
+           "Error " & err.Number & ": " & err.Description & vbCrLf & vbCrLf & _
+           "The macro has been canceled.", vbCritical, "Execution Error"
+
+End Sub
+
+
+
+

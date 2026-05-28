@@ -1,0 +1,2531 @@
+Attribute VB_Name = "OtherButtons"
+Sub ChangePic()
+
+Application.DisplayAlerts = False
+Application.ScreenUpdating = False
+Application.Calculation = xlCalculationManual
+    Dim xPicRg As Range
+    Dim xPic As Picture
+    Dim xRg As Range
+    Dim PicWtoHRatio, RangeWtoHRatio As Single
+            
+    Application.ScreenUpdating = False
+    
+   ' On Error GoTo err
+    Dim fileExplorer As FileDialog
+    Set fileExplorer = Application.FileDialog(msoFileDialogFilePicker)
+
+    'To allow or disable to multi select
+    fileExplorer.AllowMultiSelect = False
+    fileExplorer.Filters.Clear
+    fileExplorer.Filters.Add "Images", "*.png; *.jpg; *.jpeg", 1           'Filter for pictures
+    fileExplorer.InitialFileName = ThisWorkbook.Path                      'Default Path - taking path of where workbook is saved
+    fileExplorer.InitialView = msoFileDialogViewLargeIcons             'Open with big icons
+    fileExplorer.Title = "Select Logo to Assign to Each Worksheet "       'Heading of file explorer
+
+    With fileExplorer
+        If .Show = -1 Then 'Any file is selected
+            logopath = .SelectedItems.Item(1)
+            Set xRg = Range("F4:I4")
+            For Each xPic In ActiveSheet.Pictures
+            Set xPicRg = Range(xPic.TopLeftCell.Address & ":" & xPic.BottomRightCell.Address)
+            If Not Intersect(xRg, xPicRg) Is Nothing Then xPic.Delete
+            Next
+            Set s = ActiveSheet.Shapes.AddPicture(logopath, False, True, Cells(4, 6).Left, Cells(4, 6).Top, -1, -1)
+            PicWtoHRatio = s.Width / s.Height
+            RangeWtoHRatio = xRg.Width / xRg.Height
+            If PicWtoHRatio / RangeWtoHRatio > 1 Then
+                s.Width = xRg.Width
+                s.Height = (xRg.Width / PicWtoHRatio) - 4
+            Else
+                s.Height = (xRg.Height)
+                s.Width = (xRg.Height * PicWtoHRatio) - 4
+            End If
+            s.Left = xRg.Left + (xRg.Width - s.Width) / 2
+            s.Top = xRg.Top + (xRg.Height - s.Height) / 2
+            
+            Worksheets("Project Details").Activate
+            Set xRg = Range("F2:G5")
+            For Each xPic In ActiveSheet.Pictures
+            Set xPicRg = Range(xPic.TopLeftCell.Address & ":" & xPic.BottomRightCell.Address)
+            If Not Intersect(xRg, xPicRg) Is Nothing Then xPic.Delete
+            Next
+            Set s = ActiveSheet.Shapes.AddPicture(logopath, False, True, xRg.Left, xRg.Top, -1, -1)
+            PicWtoHRatio = s.Width / s.Height
+            RangeWtoHRatio = xRg.Width / xRg.Height
+            If PicWtoHRatio / RangeWtoHRatio > 1 Then
+                s.Width = xRg.Width
+                s.Height = (xRg.Width / PicWtoHRatio) - 4
+            Else
+                s.Height = (xRg.Height)
+                s.Width = (xRg.Height * PicWtoHRatio) - 4
+            End If
+            s.Left = xRg.Left + (xRg.Width - s.Width) / 2
+            s.Top = xRg.Top + (xRg.Height - s.Height) / 2
+            
+            Worksheets("Load List").Activate
+            Set xRg = Range("H2:J5")
+            For Each xPic In ActiveSheet.Pictures
+            Set xPicRg = Range(xPic.TopLeftCell.Address & ":" & xPic.BottomRightCell.Address)
+            If Not Intersect(xRg, xPicRg) Is Nothing Then xPic.Delete
+            Next
+            Set s = ActiveSheet.Shapes.AddPicture(logopath, False, True, xRg.Left, xRg.Top, -1, -1)
+            PicWtoHRatio = s.Width / s.Height
+            RangeWtoHRatio = xRg.Width / xRg.Height
+            If PicWtoHRatio / RangeWtoHRatio > 1 Then
+                s.Width = xRg.Width
+                s.Height = (xRg.Width / PicWtoHRatio) - 4
+            Else
+                s.Height = (xRg.Height)
+                s.Width = (xRg.Height * PicWtoHRatio) - 4
+            End If
+            s.Left = xRg.Left + (xRg.Width - s.Width) / 2
+            s.Top = xRg.Top + (xRg.Height - s.Height) / 2
+            
+            Worksheets("Belting Datasheet").Activate
+            Set xRg = Range("Z2:AC8")
+            For Each xPic In ActiveSheet.Pictures
+            Set xPicRg = Range(xPic.TopLeftCell.Address & ":" & xPic.BottomRightCell.Address)
+            If Not Intersect(xRg, xPicRg) Is Nothing Then xPic.Delete
+            Next
+            Set s = ActiveSheet.Shapes.AddPicture(logopath, False, True, xRg.Left, xRg.Top, -1, -1)
+            PicWtoHRatio = s.Width / s.Height
+            RangeWtoHRatio = xRg.Width / xRg.Height
+            If PicWtoHRatio / RangeWtoHRatio > 1 Then
+                s.Width = xRg.Width
+                s.Height = (xRg.Width / PicWtoHRatio) - 4
+            Else
+                s.Height = (xRg.Height)
+                s.Width = (xRg.Height * PicWtoHRatio) - 4
+            End If
+            s.Left = xRg.Left + (xRg.Width - s.Width) / 2
+            s.Top = xRg.Top + (xRg.Height - s.Height) / 2
+            
+            Worksheets("Pulleys Datasheet").Activate
+            Set xRg = Range("AA2:AE8")
+            For Each xPic In ActiveSheet.Pictures
+            Set xPicRg = Range(xPic.TopLeftCell.Address & ":" & xPic.BottomRightCell.Address)
+            If Not Intersect(xRg, xPicRg) Is Nothing Then xPic.Delete
+            Next
+            Set s = ActiveSheet.Shapes.AddPicture(logopath, False, True, xRg.Left, xRg.Top, -1, -1)
+            PicWtoHRatio = s.Width / s.Height
+            RangeWtoHRatio = xRg.Width / xRg.Height
+            If PicWtoHRatio / RangeWtoHRatio > 1 Then
+                s.Width = xRg.Width
+                s.Height = (xRg.Width / PicWtoHRatio) - 4
+            Else
+                s.Height = (xRg.Height)
+                s.Width = (xRg.Height * PicWtoHRatio) - 4
+            End If
+            s.Left = xRg.Left + (xRg.Width - s.Width) / 2
+            s.Top = xRg.Top + (xRg.Height - s.Height) / 2
+            
+            Worksheets("Idlers Datasheet").Activate
+            Set xRg = Range("AA2:AH8")
+            For Each xPic In ActiveSheet.Pictures
+            Set xPicRg = Range(xPic.TopLeftCell.Address & ":" & xPic.BottomRightCell.Address)
+            If Not Intersect(xRg, xPicRg) Is Nothing Then xPic.Delete
+            Next
+            Set s = ActiveSheet.Shapes.AddPicture(logopath, False, True, xRg.Left, xRg.Top, -1, -1)
+            PicWtoHRatio = s.Width / s.Height
+            RangeWtoHRatio = xRg.Width / xRg.Height
+            If PicWtoHRatio / RangeWtoHRatio > 1 Then
+                s.Width = xRg.Width
+                s.Height = (xRg.Width / PicWtoHRatio) - 4
+            Else
+                s.Height = (xRg.Height)
+                s.Width = (xRg.Height * PicWtoHRatio) - 4
+            End If
+            s.Left = xRg.Left + (xRg.Width - s.Width) / 2
+            s.Top = xRg.Top + (xRg.Height - s.Height) / 2
+            
+            Worksheets("Belt Cleaners Datasheet").Activate
+            Set xRg = Range("AA2:AG8")
+            For Each xPic In ActiveSheet.Pictures
+            Set xPicRg = Range(xPic.TopLeftCell.Address & ":" & xPic.BottomRightCell.Address)
+            If Not Intersect(xRg, xPicRg) Is Nothing Then xPic.Delete
+            Next
+            Set s = ActiveSheet.Shapes.AddPicture(logopath, False, True, xRg.Left, xRg.Top, -1, -1)
+            PicWtoHRatio = s.Width / s.Height
+            RangeWtoHRatio = xRg.Width / xRg.Height
+            If PicWtoHRatio / RangeWtoHRatio > 1 Then
+                s.Width = xRg.Width
+                s.Height = (xRg.Width / PicWtoHRatio) - 4
+            Else
+                s.Height = (xRg.Height)
+                s.Width = (xRg.Height * PicWtoHRatio) - 4
+            End If
+            s.Left = xRg.Left + (xRg.Width - s.Width) / 2
+            s.Top = xRg.Top + (xRg.Height - s.Height) / 2
+            
+            Worksheets("Take-Up Datasheet").Activate
+            Set xRg = Range("Z2:AC8")
+            For Each xPic In ActiveSheet.Pictures
+            Set xPicRg = Range(xPic.TopLeftCell.Address & ":" & xPic.BottomRightCell.Address)
+            If Not Intersect(xRg, xPicRg) Is Nothing Then xPic.Delete
+            Next
+            Set s = ActiveSheet.Shapes.AddPicture(logopath, False, True, xRg.Left, xRg.Top, -1, -1)
+            PicWtoHRatio = s.Width / s.Height
+            RangeWtoHRatio = xRg.Width / xRg.Height
+            If PicWtoHRatio / RangeWtoHRatio > 1 Then
+                s.Width = xRg.Width
+                s.Height = (xRg.Width / PicWtoHRatio) - 4
+            Else
+                s.Height = (xRg.Height)
+                s.Width = (xRg.Height * PicWtoHRatio) - 4
+            End If
+            s.Left = xRg.Left + (xRg.Width - s.Width) / 2
+            s.Top = xRg.Top + (xRg.Height - s.Height) / 2
+            
+            Worksheets("Skirting Datasheet").Activate
+            Set xRg = Range("L2:O8")
+            For Each xPic In ActiveSheet.Pictures
+            Set xPicRg = Range(xPic.TopLeftCell.Address & ":" & xPic.BottomRightCell.Address)
+            If Not Intersect(xRg, xPicRg) Is Nothing Then xPic.Delete
+            Next
+            Set s = ActiveSheet.Shapes.AddPicture(logopath, False, True, xRg.Left, xRg.Top, -1, -1)
+            PicWtoHRatio = s.Width / s.Height
+            RangeWtoHRatio = xRg.Width / xRg.Height
+            If PicWtoHRatio / RangeWtoHRatio > 1 Then
+                s.Width = xRg.Width
+                s.Height = (xRg.Width / PicWtoHRatio) - 4
+            Else
+                s.Height = (xRg.Height)
+                s.Width = (xRg.Height * PicWtoHRatio) - 4
+            End If
+            s.Left = xRg.Left + (xRg.Width - s.Width) / 2
+            s.Top = xRg.Top + (xRg.Height - s.Height) / 2
+            
+            Worksheets("Ex-Holdback Datasheet").Activate
+            Set xRg = Range("M2:Q8")
+            For Each xPic In ActiveSheet.Pictures
+            Set xPicRg = Range(xPic.TopLeftCell.Address & ":" & xPic.BottomRightCell.Address)
+            If Not Intersect(xRg, xPicRg) Is Nothing Then xPic.Delete
+            Next
+            Set s = ActiveSheet.Shapes.AddPicture(logopath, False, True, xRg.Left, xRg.Top, -1, -1)
+            PicWtoHRatio = s.Width / s.Height
+            RangeWtoHRatio = xRg.Width / xRg.Height
+            If PicWtoHRatio / RangeWtoHRatio > 1 Then
+                s.Width = xRg.Width
+                s.Height = (xRg.Width / PicWtoHRatio) - 4
+            Else
+                s.Height = (xRg.Height)
+                s.Width = (xRg.Height * PicWtoHRatio) - 4
+            End If
+            s.Left = xRg.Left + (xRg.Width - s.Width) / 2
+            s.Top = xRg.Top + (xRg.Height - s.Height) / 2
+            
+            
+            Worksheets("Drives Datasheet").Activate
+            Set xRg = Range("H2:DT6")
+            For Each xPic In ActiveSheet.Pictures
+            Set xPicRg = Range(xPic.TopLeftCell.Address & ":" & xPic.BottomRightCell.Address)
+            If Not Intersect(xRg, xPicRg) Is Nothing Then xPic.Delete
+            Next
+            
+            For k = 1 To 20
+                Set xRg = Range(Split(Cells(3, (k * 6) + 2).Address, "$")(1) & "3:" & Split(Cells(1, (k * 6) + 4).Address, "$")(1) & "6")
+                Set s = ActiveSheet.Shapes.AddPicture(logopath, False, True, xRg.Left, xRg.Top, -1, -1)
+                PicWtoHRatio = s.Width / s.Height
+                RangeWtoHRatio = xRg.Width / xRg.Height
+                If PicWtoHRatio / RangeWtoHRatio > 1 Then
+                    s.Width = xRg.Width
+                    s.Height = (xRg.Width / PicWtoHRatio) - 2
+                Else
+                    s.Height = xRg.Height
+                    s.Width = (xRg.Height * PicWtoHRatio) - 2
+                End If
+                s.Left = xRg.Left + (xRg.Width - s.Width) / 2
+                s.Top = xRg.Top + (xRg.Height - s.Height) / 2
+            Next k
+        End If
+    End With
+    Worksheets("Project Setup").Activate
+err:
+Application.DisplayAlerts = True
+Application.ScreenUpdating = True
+Application.Calculation = xlCalculationAutomatic
+
+End Sub
+
+Sub ChangeColourScheme()
+Application.DisplayAlerts = False
+Application.ScreenUpdating = False
+Application.Calculation = xlCalculationManual
+
+
+'Create variables for the color codes
+Dim FullColorCode As Long
+Dim RGBRed As Integer
+Dim RGBGreen As Integer
+Dim RGBBlue As Integer
+
+'Get the color code from the cell named "RGBColor"
+FullColorCode = Range("B2:J2").Interior.Color
+
+'Get the RGB value for each color (possible values 0 - 255)
+RGBRed = FullColorCode Mod 256
+RGBGreen = (FullColorCode \ 256) Mod 256
+RGBBlue = FullColorCode \ 65536
+
+'Open the ColorPicker dialog box, applying the RGB color as the default
+If Application.Dialogs(xlDialogEditColor).Show _
+    (1, RGBRed, RGBGreen, RGBBlue) = True Then
+
+    'Set the variable RGBColorCode equal to the value
+    'selected the DialogBox
+    FullColorCode = ActiveWorkbook.Colors(1)
+    
+    'Set the color of the cell named "RGBColor"
+    Range("B2:J2").Interior.Color = FullColorCode
+    Range("B20:J20").Interior.Color = FullColorCode
+    Range("B36:J36").Interior.Color = FullColorCode
+    Range("B52:J52").Interior.Color = FullColorCode
+    
+    Worksheets("Project Details").Activate
+    Range("A1:E6").Interior.Color = FullColorCode
+    Range("F6:G6").Interior.Color = FullColorCode
+            
+    Worksheets("Load List").Activate
+    Range("A1:G5").Interior.Color = FullColorCode
+    Range("A6:J6").Interior.Color = FullColorCode
+    
+    Worksheets("Belting Datasheet").Activate
+    Range("A1:Y5").Interior.Color = FullColorCode
+    Range("A6:A8").Interior.Color = FullColorCode
+    Range("A9:AC10").Interior.Color = FullColorCode
+    Range("A74:A80").Interior.Color = FullColorCode
+    
+    Worksheets("Pulleys Datasheet").Activate
+    Range("A1:Y5").Interior.Color = FullColorCode
+    Range("A6:A8").Interior.Color = FullColorCode
+    Range("A9:AE10").Interior.Color = FullColorCode
+    Range("A552:A558").Interior.Color = FullColorCode
+         
+    Worksheets("Idlers Datasheet").Activate
+    Range("A1:Z5").Interior.Color = FullColorCode
+    Range("A6:A8").Interior.Color = FullColorCode
+    Range("A9:AH10").Interior.Color = FullColorCode
+    Range("A432:A438").Interior.Color = FullColorCode
+            
+    Worksheets("Drives Datasheet").Activate
+    Range("A1:G6").Interior.Color = FullColorCode
+    Range("K1:M6").Interior.Color = FullColorCode
+    Range("K1:M6").Interior.Color = FullColorCode
+    Range("Q1:S6").Interior.Color = FullColorCode
+    Range("W1:Y6").Interior.Color = FullColorCode
+    Range("AC1:AE6").Interior.Color = FullColorCode
+    Range("AI1:AK6").Interior.Color = FullColorCode
+    Range("AO1:AQ6").Interior.Color = FullColorCode
+    Range("AU1:AW6").Interior.Color = FullColorCode
+    Range("BA1:BC6").Interior.Color = FullColorCode
+    Range("BG1:BI6").Interior.Color = FullColorCode
+    Range("BM1:BO6").Interior.Color = FullColorCode
+    Range("BS1:BU6").Interior.Color = FullColorCode
+    Range("BY1:CA6").Interior.Color = FullColorCode
+    Range("CE1:CG6").Interior.Color = FullColorCode
+    Range("CK1:CM6").Interior.Color = FullColorCode
+    Range("CQ1:CS6").Interior.Color = FullColorCode
+    Range("CW1:CY6").Interior.Color = FullColorCode
+    Range("DC1:DE6").Interior.Color = FullColorCode
+    Range("DI1:DK6").Interior.Color = FullColorCode
+    Range("DO1:DQ6").Interior.Color = FullColorCode
+    Range("A7:A73").Interior.Color = FullColorCode
+
+    Worksheets("Belt Cleaners Datasheet").Activate
+    Range("A1:Y5").Interior.Color = FullColorCode
+    Range("A6:A8").Interior.Color = FullColorCode
+    Range("A9:AG10").Interior.Color = FullColorCode
+    Range("A72:A78").Interior.Color = FullColorCode
+            
+    Worksheets("Take-Up Datasheet").Activate
+    Range("A1:Y5").Interior.Color = FullColorCode
+    Range("A6:B8").Interior.Color = FullColorCode
+    Range("A9:AC10").Interior.Color = FullColorCode
+    Range("A72:B78").Interior.Color = FullColorCode
+            
+    Worksheets("Skirting Datasheet").Activate
+    Range("A1:K5").Interior.Color = FullColorCode
+    Range("A6:A8").Interior.Color = FullColorCode
+    Range("A9:O10").Interior.Color = FullColorCode
+    Range("A72:A78").Interior.Color = FullColorCode
+            
+    Worksheets("Ex-Holdback Datasheet").Activate
+    Range("A1:L5").Interior.Color = FullColorCode
+    Range("A6:A8").Interior.Color = FullColorCode
+    Range("A9:Q9").Interior.Color = FullColorCode
+    Range("A71:A77").Interior.Color = FullColorCode
+ 
+    Worksheets("Project Setup").Activate
+    
+Else
+   
+    'Do nothing if the user selected cancel
+
+End If
+
+Application.DisplayAlerts = True
+Application.ScreenUpdating = True
+Application.Calculation = xlCalculationAutomatic
+End Sub
+
+Sub PopConvDiagrams()
+
+If Len(Dir(ThisWorkbook.Path & "\Diagrams\Conveyor Diagrams", vbDirectory)) > 0 Then
+
+Worksheets("Technical Summary").Activate
+
+'''''Get amount of conveyors
+conveyorCount = 0
+For k = 1 To 60
+    If Not (Cells(4, k * 2).Value = "") Then
+        conveyorCount = conveyorCount + 1
+    End If
+Next k
+
+result = MsgBox("Do you want to start populating the conveyor diagrams form the first conveyor?", vbYesNoCancel + vbInformation)
+
+    Dim xPicRg As Range
+    Dim xPic As Picture
+    Dim xRg As Range
+    
+    Dim fileExplorer As FileDialog
+    Set fileExplorer = Application.FileDialog(msoFileDialogFilePicker)     'File picker
+    fileExplorer.Filters.Clear
+    fileExplorer.Filters.Add "Images", "*.png; *.jpg; *.jpeg", 1           'Filter for pictures
+    fileExplorer.AllowMultiSelect = False                                  'To allow or disable to multi select
+    fileExplorer.InitialFileName = ThisWorkbook.Path & "\Diagrams\Conveyor Diagrams"                      'Default Path - taking path of where workbook is saved
+    fileExplorer.InitialView = msoFileDialogViewLargeIcons             'Open with big icons
+    On Error GoTo err                                                      'if error occur go to next pic
+ 
+If result = vbYes Then
+For k = 1 To conveyorCount
+    fileExplorer.Title = "Select Picture for Conveyor " & CStr(k) & ". " & Worksheets("Technical Summary").Cells(3, (k * 2) + 2).Value & " - " & Worksheets("Technical Summary").Cells(5, (k * 2) + 2).Value       'Heading of file explorer
+    With fileExplorer
+        If .Show = -1 Then                                                   'Any file is selected
+            Path = .SelectedItems.Item(1)
+            Set xRg = Range(Split(Cells(1, (k * 2) + 2).Address, "$")(1) & "2:" & Split(Cells(1, (k * 2) + 3).Address, "$")(1) & "2")
+            'Set xRg = Cells(2, (k * 2) + 2)
+            For Each xPic In ActiveSheet.Pictures
+            Set xPicRg = Range(xPic.TopLeftCell.Address & ":" & xPic.BottomRightCell.Address)
+            If Not Intersect(xRg, xPicRg) Is Nothing Then xPic.Delete
+            Next
+            
+            Set s = ActiveSheet.Shapes.AddPicture(Path, False, True, xRg.Left, xRg.Top, -1, -1)
+                PicWtoHRatio = s.Width / s.Height
+                RangeWtoHRatio = xRg.Width / xRg.Height
+                If PicWtoHRatio / RangeWtoHRatio > 1 Then
+                    s.Width = xRg.Width
+                    s.Height = (xRg.Width / PicWtoHRatio) - 2
+                Else
+                    s.Height = xRg.Height
+                    s.Width = (xRg.Height * PicWtoHRatio) - 2
+                End If
+            s.Left = xRg.Left + (xRg.Width - s.Width) / 2
+            s.Top = xRg.Top + (xRg.Height - s.Height) / 2
+        Else
+        Exit Sub
+        End If
+    End With
+Next k
+
+ElseIf result = vbNo Then
+Dim form As New UserFormStartConveyor
+form.Caption = "Conveyor Diagrams"
+form.ComboBox1.ListIndex = 0
+form.Show
+
+Dim startconveyor As Integer
+startconveyor = Left(form.ComboBox1.Value, InStr(form.ComboBox1.Value, ".") - 1)
+Unload form
+Worksheets("Technical Summary").Activate
+For k = startconveyor To conveyorCount
+    fileExplorer.Title = "Select Picture for Conveyor " & CStr(k) & ". " & Worksheets("Technical Summary").Cells(3, (k * 2) + 2).Value & " - " & Worksheets("Technical Summary").Cells(5, (k * 2) + 2).Value       'Heading of file explorer
+    With fileExplorer
+        If .Show = -1 Then                                                   'Any file is selected
+            Path = .SelectedItems.Item(1)
+            Set xRg = Range(Split(Cells(1, (k * 2) + 2).Address, "$")(1) & "2:" & Split(Cells(1, (k * 2) + 3).Address, "$")(1) & "2")
+            For Each xPic In ActiveSheet.Pictures
+            Set xPicRg = Range(xPic.TopLeftCell.Address & ":" & xPic.BottomRightCell.Address)
+            If Not Intersect(xRg, xPicRg) Is Nothing Then xPic.Delete
+            Next
+            Set s = ActiveSheet.Shapes.AddPicture(Path, False, True, xRg.Left, xRg.Top, -1, -1)
+            PicWtoHRatio = s.Width / s.Height
+                RangeWtoHRatio = xRg.Width / xRg.Height
+                If PicWtoHRatio / RangeWtoHRatio > 1 Then
+                    s.Width = xRg.Width
+                    s.Height = (xRg.Width / PicWtoHRatio) - 2
+                Else
+                    s.Height = xRg.Height
+                    s.Width = (xRg.Height * PicWtoHRatio) - 2
+                End If
+            s.Left = xRg.Left + (xRg.Width - s.Width) / 2
+            s.Top = xRg.Top + (xRg.Height - s.Height) / 2
+        Else
+        Exit Sub
+        End If
+    End With
+Next k
+ElseIf result = vbCancel Then
+MsgBox "Diagram population was canceled"
+Worksheets("Project Setup").Activate
+End If
+
+Else
+x = MsgBox("Please load Diagrams folder into {" & ThisWorkbook.Path & "} folder.", vbCritical)
+End If
+
+err:
+
+
+End Sub
+
+Sub PopDriveDiagrams()
+On Error GoTo err
+If Len(Dir(ThisWorkbook.Path & "\Diagrams\Drives", vbDirectory)) > 0 Then
+
+Worksheets("Technical Summary").Activate
+
+'''''Get amount of conveyors
+conveyorCount = 0
+For k = 1 To 60
+    If Not (Cells(4, k * 2).Value = "") Then
+        conveyorCount = conveyorCount + 1
+    End If
+Next k
+
+
+Worksheets("Drives Datasheet").Activate
+result = MsgBox("Do you want to start populating the drive diagrams form the first conveyor?", vbYesNoCancel + vbInformation)
+
+    Dim xPicRg As Range
+    Dim xPic As Picture
+    Dim xRg As Range
+    
+    Dim fileExplorer As FileDialog
+    Set fileExplorer = Application.FileDialog(msoFileDialogFilePicker)     'File picker
+    fileExplorer.Filters.Clear
+    fileExplorer.Filters.Add "Images", "*.png; *.jpg; *.jpeg", 1           'Filter for pictures
+    fileExplorer.AllowMultiSelect = False                                  'To allow or disable to multi select
+    fileExplorer.InitialView = msoFileDialogViewLargeIcons             'Open with big icons
+                                                      'if error occur go to next pic
+    
+If result = vbYes Then
+For k = 1 To conveyorCount
+    fileExplorer.Title = "Select Picture for Conveyor " & CStr(k) & ". " & Worksheets("Technical Summary").Cells(3, (k * 2) + 2).Value & " - " & Worksheets("Technical Summary").Cells(5, (k * 2) + 2).Value       'Heading of file explorer
+    If Cells(37, (k * 2) + 3).Value = "1" Then
+        If Worksheets("Technical Summary").Cells(64, (k * 2) + 2).Value <> "0" Then
+            fileExplorer.InitialFileName = ThisWorkbook.Path & "\Diagrams\Drives\1 Motor\With holdback"                      'Default Path - taking path of where workbook is saved
+        Else
+            fileExplorer.InitialFileName = ThisWorkbook.Path & "\Diagrams\Drives\1 Motor"                                    'Default Path - taking path of where workbook is saved
+        End If
+    ElseIf Cells(37, (k * 2) + 3).Value = "2" Then
+        If Worksheets("Technical Summary").Cells(64, (k * 2) + 2).Value <> "0" Then
+            fileExplorer.InitialFileName = ThisWorkbook.Path & "\Diagrams\Drives\2 Motor\With Holdback"                      'Default Path - taking path of where workbook is saved
+        Else
+            fileExplorer.InitialFileName = ThisWorkbook.Path & "\Diagrams\Drives\2 Motor"                                    'Default Path - taking path of where workbook is saved
+        End If
+    ElseIf Not (Cells(37, (k * 2) + 3).Value = "1" Or Cells(37, (k * 2) + 3).Value = "2") Then
+        If Worksheets("Technical Summary").Cells(64, (k * 2) + 2).Value <> "0" Then
+            fileExplorer.InitialFileName = ThisWorkbook.Path & "\Diagrams\Drives\3  or more Motor\With Holdback"                      'Default Path - taking path of where workbook is saved
+        Else
+            fileExplorer.InitialFileName = ThisWorkbook.Path & "\Diagrams\Drives\3  or more Motor"                                    'Default Path - taking path of where workbook is saved
+        End If
+    End If
+    
+    With fileExplorer
+        If .Show = -1 Then                                                   'Any file is selected
+            Path = .SelectedItems.Item(1)
+            Set xRg = Range(Split(Cells(27, (k * 2) + 3).Address, "$")(1) & "27:" & Split(Cells(27, (k * 2) + 4).Address, "$")(1) & "27")
+            For Each xPic In ActiveSheet.Pictures
+            Set xPicRg = Range(xPic.TopLeftCell.Address & ":" & xPic.BottomRightCell.Address)
+            If Not Intersect(xRg, xPicRg) Is Nothing Then xPic.Delete
+            Next
+            
+            Set s = ActiveSheet.Shapes.AddPicture(Path, False, True, xRg.Left, xRg.Top, -1, -1)
+            PicWtoHRatio = s.Width / s.Height
+                RangeWtoHRatio = xRg.Width / xRg.Height
+                If PicWtoHRatio / RangeWtoHRatio > 1 Then
+                    s.Width = xRg.Width
+                    s.Height = (xRg.Width / PicWtoHRatio) - 2
+                Else
+                    s.Height = xRg.Height
+                    s.Width = (xRg.Height * PicWtoHRatio) - 2
+                End If
+            s.Left = xRg.Left + (xRg.Width - s.Width) / 2
+            s.Top = xRg.Top + (xRg.Height - s.Height) / 2
+        Else
+        Exit Sub
+        End If
+    End With
+Next k
+
+ElseIf result = vbCancel Then
+MsgBox "Diagram population was canceled"
+Worksheets("Project Setup").Activate
+
+ElseIf result = vbNo Then
+Dim form As New UserFormStartConveyor
+form.Caption = "Drive Diagrams"
+form.ComboBox1.ListIndex = 0
+form.Show
+
+Dim startconveyor As Integer
+startconveyor = Left(form.ComboBox1.Value, InStr(form.ComboBox1.Value, ".") - 1)
+Unload form
+Worksheets("Drives Datasheet").Activate
+
+For k = startconveyor To conveyorCount
+    fileExplorer.Title = "Select Picture for Conveyor " & CStr(k) & ". " & Worksheets("Technical Summary").Cells(3, (k * 2) + 2).Value & " - " & Worksheets("Technical Summary").Cells(5, (k * 2) + 2).Value       'Heading of file explorer
+    If Cells(37, (k * 2) + 3).Value = "1" Then
+        If Worksheets("Technical Summary").Cells(64, (k * 2) + 2).Value <> "0" Then
+            fileExplorer.InitialFileName = ThisWorkbook.Path & "\Diagrams\Drives\1 Motor\With holdback"                      'Default Path - taking path of where workbook is saved
+        Else
+            fileExplorer.InitialFileName = ThisWorkbook.Path & "\Diagrams\Drives\1 Motor"                                    'Default Path - taking path of where workbook is saved
+        End If
+    ElseIf Cells(37, (k * 2) + 3).Value = "2" Then
+        If Worksheets("Technical Summary").Cells(64, (k * 2) + 2).Value <> "0" Then
+            fileExplorer.InitialFileName = ThisWorkbook.Path & "\Diagrams\Drives\2 Motor\With Holdback"                      'Default Path - taking path of where workbook is saved
+        Else
+            fileExplorer.InitialFileName = ThisWorkbook.Path & "\Diagrams\Drives\2 Motor"                                    'Default Path - taking path of where workbook is saved
+        End If
+    ElseIf Not (Cells(37, (k * 2) + 3).Value = "1" Or Cells(37, (k * 2) + 3).Value = "2") Then
+        If Worksheets("Technical Summary").Cells(64, (k * 2) + 2).Value <> "0" Then
+            fileExplorer.InitialFileName = ThisWorkbook.Path & "\Diagrams\Drives\3  or more Motor\With Holdback"                      'Default Path - taking path of where workbook is saved
+        Else
+            fileExplorer.InitialFileName = ThisWorkbook.Path & "\Diagrams\Drives\3  or more Motor"                                    'Default Path - taking path of where workbook is saved
+        End If
+    End If
+    
+    With fileExplorer
+        If .Show = -1 Then                                                   'Any file is selected
+            Path = .SelectedItems.Item(1)
+            Set xRg = Range(Split(Cells(27, (k * 2) + 3).Address, "$")(1) & "27:" & Split(Cells(27, (k * 2) + 4).Address, "$")(1) & "27")
+            For Each xPic In ActiveSheet.Pictures
+            Set xPicRg = Range(xPic.TopLeftCell.Address & ":" & xPic.BottomRightCell.Address)
+            If Not Intersect(xRg, xPicRg) Is Nothing Then xPic.Delete
+            Next
+            Set s = ActiveSheet.Shapes.AddPicture(Path, False, True, xRg.Left, xRg.Top, -1, -1)
+            PicWtoHRatio = s.Width / s.Height
+                RangeWtoHRatio = xRg.Width / xRg.Height
+                If PicWtoHRatio / RangeWtoHRatio > 1 Then
+                    s.Width = xRg.Width
+                    s.Height = (xRg.Width / PicWtoHRatio) - 2
+                Else
+                    s.Height = xRg.Height
+                    s.Width = (xRg.Height * PicWtoHRatio) - 2
+                End If
+            s.Left = xRg.Left + (xRg.Width - s.Width) / 2
+            s.Top = xRg.Top + (xRg.Height - s.Height) / 2
+        Else
+        Exit Sub
+        End If
+    End With
+Next k
+End If
+
+Else
+x = MsgBox("Please load Diagrams folder into {" & ThisWorkbook.Path & "} folder.", vbCritical)
+End If
+err:
+End Sub
+
+
+
+Function IsWorkbookOpen(wbName As String) As Boolean
+'Will verify if a Workbook is open before trying to open it
+Dim WB As Workbook
+
+IsWorkbookOpen = True
+On Error Resume Next
+Set WB = Workbooks(wbName)
+If WB Is Nothing Then IsWorkbookOpen = False
+
+End Function
+
+Sub VerifySidewinder()
+
+
+Application.DisplayAlerts = False
+Application.ScreenUpdating = False
+Application.Calculation = xlCalculationManual
+
+Worksheets("Technical Summary").Activate
+
+SidewinderName = CStr(Cells(1, 6).Value)
+
+If IsWorkbookOpen(CStr(Cells(1, 6).Value)) Then
+
+
+Dim arrP As Variant
+Dim arr, arrTest As Variant, sizeI As Integer, sizeJ As Integer
+Dim PulleyRows As Integer
+Dim SWStatus As Boolean
+Dim ProblemArea As String
+
+PulleyRows = Workbooks(SidewinderName).Sheets("Pulleys").Range("a10000").End(xlUp).Row
+sizeJ = WorksheetFunction.CountA(Workbooks(SidewinderName).Sheets("Summary").Rows(1))
+sizeI = WorksheetFunction.CountA(Workbooks(SidewinderName).Sheets("Summary").Columns(1)) + 1
+arr = Workbooks(SidewinderName).Sheets("Summary").Range("A1:A85").Value
+arrP = Workbooks(SidewinderName).Sheets("Pulleys").Range("A1:AS" & CStr(PulleyRows)).Value
+arrTest = ActiveWorkbook.Sheets("Formate Test").Range("A1:A85").Value
+
+SWStatus = True
+ProblemArea = ""
+
+For k = 1 To 85
+ If arr(k, 1) <> arrTest(k, 1) Then
+  SWStatus = False
+  ProblemArea = ProblemArea & "Line " & CStr(k) & " should be " & CStr(arrTest(k, 1))
+ End If
+Next k
+
+ If Not ProblemArea = "" Then
+  
+  ProblemArea = ProblemArea & " on Summary Tab in Sidewinder File"
+ End If
+
+If arrP(1, 5) <> "Pulley ID" Or arrP(1, 7) <> "Wrap Angle (deg)" Or arrP(1, 43) <> "Running T1 (kN)" Or arrP(1, 44) <> "Running T2 (kN)" Then  'Check if pulleys tab is still correct
+SWStatus = False
+End If
+
+If SWStatus = True Then
+x = MsgBox("Sidewinder File is still in the correct format, the program should work as planned", vbInformation)
+Else
+x = MsgBox("Sidewinder File is not in correct format. " & ProblemArea & " Please contact Michael Joubert to see where Sidewinder changed their format to update the tool", vbCritical)
+End If
+
+
+Else
+x = MsgBox("Make sure the Sidewinder file is open and the file name is correct on the Technical Summary Sheet", vbCritical)
+
+End If
+
+Worksheets("Project Setup").Activate
+
+Application.DisplayAlerts = True
+Application.ScreenUpdating = True
+Application.Calculation = xlCalculationAutomatic
+
+
+End Sub
+
+Sub HideAll()
+
+
+Application.DisplayAlerts = False
+Application.ScreenUpdating = False
+Application.Calculation = xlCalculationManual
+
+Worksheets("Technical Summary").Activate
+
+conveyorCount = 0
+
+For k = 1 To 60
+    If Not (Cells(4, k * 2).Value = "") Then
+        conveyorCount = conveyorCount + 1
+    End If
+Next k
+
+coni = conveyorCount
+
+Worksheets("Project Details").Activate
+EndRow = coni + 7
+Rows(EndRow & ":66").EntireRow.Hidden = True
+
+Worksheets("Load List").Activate
+EndRow = coni + 7
+Rows(EndRow & ":66").EntireRow.Hidden = True
+
+Worksheets("Belting Datasheet").Activate
+EndRow = coni + 11
+Rows(EndRow & ":70").EntireRow.Hidden = True
+
+Worksheets("Pulleys Datasheet").Activate
+EndRow = (coni * 12) + 11
+Rows(EndRow & ":730").EntireRow.Hidden = True
+
+Worksheets("Idlers Datasheet").Activate
+EndRow = (coni * 20) + 11
+Rows(EndRow & ":1210").EntireRow.Hidden = True
+
+Worksheets("Drives Datasheet").Activate
+    Dim xPicRg As Range
+    Dim xPic As Picture
+    Dim xRg As Range
+    Application.ScreenUpdating = False
+    EndRow = Split(Cells(1, (Application.WorksheetFunction.RoundUp((coni / 3), 0) * 6 + 5)).Address(True, False), "$")(0)
+    Set xRg = Range(EndRow & "3:DT6")
+    For Each xPic In ActiveSheet.Pictures
+        Set xPicRg = Range(xPic.TopLeftCell.Address & ":" & xPic.BottomRightCell.Address)
+        If Not Intersect(xRg, xPicRg) Is Nothing Then xPic.Delete
+    Next
+Columns(EndRow & ":DT").EntireColumn.Hidden = True
+EndRow = Split(Cells(1, coni * 2 + 5).Address(True, False), "$")(0)
+Range(EndRow & "10:DT59").Font.Color = vbWhite
+Range(EndRow & "10:DT59").Interior.Color = vbWhite
+
+Worksheets("Technical Summary").Activate
+EndRow = Split(Cells(1, coni * 2 + 4).Address(True, False), "$")(0)
+Columns(EndRow & ":DT").EntireColumn.Hidden = True
+
+Worksheets("Take-Up Datasheet").Activate
+EndRow = coni + 11
+Rows(EndRow & ":70").EntireRow.Hidden = True
+
+Worksheets("Skirting Datasheet").Activate
+EndRow = coni + 11
+Rows(EndRow & ":70").EntireRow.Hidden = True
+
+Worksheets("Ex-Holdback Datasheet").Activate
+EndRow = coni + 10
+Rows(EndRow & ":69").EntireRow.Hidden = True
+
+Worksheets("Belt Cleaners Datasheet").Activate
+EndRow = coni + 11
+Rows(EndRow & ":70").EntireRow.Hidden = True
+
+
+
+Worksheets("Project Setup").Activate
+
+Application.DisplayAlerts = True
+Application.ScreenUpdating = True
+Application.Calculation = xlCalculationAutomatic
+
+x = MsgBox("Only conveyor 1 to " & CStr(coni) & " is not hidden", vbInformation, "Hide all unused Conveyors")
+
+End Sub
+
+Sub UnHideAll()
+
+Dim StartPoint As Integer  'Starting point where it must start to unhide rows
+
+Application.DisplayAlerts = False
+Application.ScreenUpdating = False
+Application.Calculation = xlCalculationManual
+
+
+Worksheets("Technical Summary").Activate
+Columns("D:DT").EntireColumn.Hidden = False
+
+Worksheets("Project Details").Activate
+StartPoint = 7
+Rows(StartPoint & ":66").EntireRow.Hidden = False
+
+Worksheets("Load List").Activate
+StartPoint = 10
+Rows(StartPoint & ":69").EntireRow.Hidden = False
+
+Worksheets("Belting Datasheet").Activate
+StartPoint = 11
+Rows(StartPoint & ":70").EntireRow.Hidden = False
+
+Worksheets("Pulleys Datasheet").Activate
+StartPoint = 11
+Rows(StartPoint & ":731").EntireRow.Hidden = False
+
+Worksheets("Idlers Datasheet").Activate
+StartPoint = 11
+Rows(StartPoint & ":1211").EntireRow.Hidden = False
+
+Worksheets("Drives Datasheet").Activate
+            Set xRg = Range("N3:DT6")
+            For Each xPic In ActiveSheet.Pictures
+            Set xPicRg = Range(xPic.TopLeftCell.Address & ":" & xPic.BottomRightCell.Address)
+            If Not Intersect(xRg, xPicRg) Is Nothing Then xPic.Delete
+            Next
+            
+            
+            For k = 1 To 19
+            Col = Split(Cells(1, (k * 6 + 8)).Address(True, False), "$")(0)
+            Range("H3:j6").Copy Destination:=Range(Col & "3")
+            Next k
+
+Columns("E:DT").EntireColumn.Hidden = False
+Range("E10:DT59").Font.Color = vbBlack
+
+Worksheets("Take-Up Datasheet").Activate
+StartPoint = 11
+Rows(StartPoint & ":70").EntireRow.Hidden = False
+
+Worksheets("Skirting Datasheet").Activate
+StartPoint = 11
+Rows(StartPoint & ":70").EntireRow.Hidden = False
+
+Worksheets("Ex-Holdback Datasheet").Activate
+StartPoint = 10
+Rows(StartPoint & ":69").EntireRow.Hidden = False
+
+Worksheets("Belt Cleaners Datasheet").Activate
+StartPoint = 11
+Rows(StartPoint & ":70").EntireRow.Hidden = False
+
+Worksheets("Project Setup").Activate
+
+Application.DisplayAlerts = True
+Application.ScreenUpdating = True
+Application.Calculation = xlCalculationAutomatic
+
+x = MsgBox("All 60 spaces for conveyors are visible ", vbInformation, "Hide all unused Conveyors")
+End Sub
+
+Sub HideAllPulleyIdler()
+
+Application.DisplayAlerts = False
+Application.ScreenUpdating = False
+Application.Calculation = xlCalculationManual
+
+
+
+Worksheets("Technical Summary").Activate
+
+conveyorCount = 0
+
+For k = 1 To 60
+    If Not (Cells(4, k * 2).Value = "") Then
+        conveyorCount = conveyorCount + 1
+    End If
+Next k
+
+coni = conveyorCount
+
+Worksheets("Pulleys Datasheet").Activate
+For i = 11 To ((coni * 12) + 10)
+    If Range("V" & i) = 0 Or Range("V" & i) = "-" Then
+        Rows(i).EntireRow.Hidden = True
+    End If
+Next i
+
+
+Worksheets("Idlers Datasheet").Activate
+For i = 11 To ((coni * 20) + 10)
+    If Range("U" & i) = 0 Or Range("U" & i) = "-" Then
+        Rows(i).EntireRow.Hidden = True
+    End If
+Next i
+
+Worksheets("Ex-Holdback Datasheet").Activate
+For i = 10 To (coni + 9)
+    If Not Range("R" & i) = "External" Then
+        Rows(i).EntireRow.Hidden = True
+    End If
+Next i
+
+
+Worksheets("Project Setup").Activate
+
+Application.DisplayAlerts = True
+Application.ScreenUpdating = True
+Application.Calculation = xlCalculationAutomatic
+
+x = MsgBox(CStr(coni) & " Conveyor's Pulleys and Idlers with 0 qty were hidden", vbInformation, "Hide all 0 qty. Pulleys and Idlers")
+
+End Sub
+
+
+
+Sub RevA()
+choice = MsgBox("Do you want to make all sheets Revision A?", vbYesNo + vbQuestion, "Change to Revision A")
+If choice = 6 Then
+    For k = 8 To 17
+        Cells(k, 9).Value = "A"
+    Next k
+End If
+
+End Sub
+
+Sub RevOne()
+choice = MsgBox("Do you want to make all sheets Revision 0?", vbYesNo + vbQuestion, "Change to Revision 0")
+If choice = 6 Then
+    For k = 8 To 17
+        Cells(k, 9).Value = "0"
+    Next k
+End If
+End Sub
+
+Sub ManualUpdate()
+Application.DisplayAlerts = False
+Application.ScreenUpdating = False
+Application.Calculation = xlCalculationManual
+
+Worksheets("Technical Summary").Activate
+
+conveyorCount = 0
+counter = 0
+
+For k = 1 To 60
+    If Not (Cells(4, k * 2).Value = "") Then
+    conveyorCount = conveyorCount + 1
+    End If
+Next k
+
+conveyorCount = conveyorCount + 1
+
+Worksheets("Project Setup").Activate
+
+If Not Cells(55, 6).Value = "" Then              'General --- Material
+result = Cells(55, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+Cells(8, k * 2).Value = result
+counter = counter + 1
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(56, 6).Value = "" Then              'General --- Total MOister Content
+result = Cells(56, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+Cells(9, k * 2).Value = result
+counter = counter + 1
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(58, 6).Value = "" Then             'Conveyor Drive --- General --- Operation
+result = Cells(58, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+Cells(33, k * 2).Value = result
+counter = counter + 1
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(60, 6).Value = "" Then              'Conveyor Drive --- Motors --- Vendor
+result = Cells(60, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+Cells(37, k * 2).Value = result
+counter = counter + 1
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(61, 6).Value = "" Then              'Conveyor Drive --- Motors --- Material
+result = Cells(61, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+Cells(40, k * 2).Value = result
+counter = counter + 1
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(62, 6).Value = "" Then              'Conveyor Drive --- Motors --- Mounting
+result = Cells(62, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+Cells(40, (k * 2) + 1).Value = result
+counter = counter + 1
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(63, 6).Value = "" Then              'Conveyor Drive --- Motors --- Voltage
+result = Cells(63, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+Cells(41, k * 2).Value = result
+counter = counter + 1
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(64, 6).Value = "" Then              'Conveyor Drive --- Motors --- No. of Poles
+result = Cells(64, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+Cells(41, (k * 2) + 1).Value = result
+counter = counter + 1
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(65, 6).Value = "" Then              'Conveyor Drive --- Motors --- Efficiency
+result = Cells(65, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+Cells(43, k * 2).Value = result
+counter = counter + 1
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(66, 6).Value = "" Then              'Conveyor Drive --- Motors --- Protection
+result = Cells(66, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+Cells(43, (k * 2) + 1).Value = result
+counter = counter + 1
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(67, 6).Value = "" Then              'Conveyor Drive --- Motors --- Insulation Class
+result = Cells(67, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+Cells(44, k * 2).Value = result
+counter = counter + 1
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(69, 6).Value = "" Then              'Conveyor Drive --- High Speed Coupling --- Manufatcture
+result = Cells(69, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+Cells(54, (k * 2) + 1).Value = result
+counter = counter + 1
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(70, 6).Value = "" Then              'Conveyor Drive --- High Speed Coupling --- Type
+result = Cells(70, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+Cells(55, k * 2).Value = result
+counter = counter + 1
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(72, 6).Value = "" Then              'Conveyor Drive --- Low Speed Coupling --- Manufatcture
+result = Cells(72, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+Cells(57, (k * 2) + 1).Value = result
+counter = counter + 1
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(73, 6).Value = "" Then              'Conveyor Drive --- Low Speed Coupling --- Type
+result = Cells(73, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+Cells(58, k * 2).Value = result
+counter = counter + 1
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(75, 6).Value = "" Then              'Conveyor Drive --- Brake --- Manufatcture
+result = Cells(75, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+Cells(60, (k * 2) + 1).Value = result
+counter = counter + 1
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(76, 6).Value = "" Then              'Conveyor Drive --- Brake --- Type
+result = Cells(76, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+Cells(61, k * 2).Value = result
+counter = counter + 1
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(78, 6).Value = "" Then              'Conveyor Drive --- Holdback --- Manufatcture
+result = Cells(78, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+Cells(64, (k * 2) + 1).Value = result
+counter = counter + 1
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(79, 6).Value = "" Then              'Conveyor Drive --- Holdback --- Type
+result = Cells(79, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+Cells(65, k * 2).Value = result
+counter = counter + 1
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+Dim Reserve() As String
+
+If Not Cells(81, 6).Value = "" Then              'Belting --- Top Cover Thickness
+result = Cells(81, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+On Error Resume Next
+Reserve() = Split(Cells(70, k * 2).Value, " / ")
+Cells(70, k * 2).Value = result & " / " & Reserve(1)
+counter = counter + 1
+
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(82, 6).Value = "" Then              'Belting --- Bottom Cover Thickness
+result = Cells(82, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+On Error Resume Next
+Reserve() = Split(Cells(71, k * 2).Value, " / ")
+Cells(71, k * 2).Value = result & " / " & Reserve(1)
+counter = counter + 1
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(83, 6).Value = "" Then              'Belting --- Top Cover Grade
+result = Cells(83, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+On Error Resume Next
+Reserve() = Split(Cells(70, (k * 2)).Value, " / ")
+Cells(70, (k * 2)).Value = Reserve(0) & " / " & result
+counter = counter + 1
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(84, 6).Value = "" Then              'Belting --- Bottom Cover Grade
+result = Cells(84, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+On Error Resume Next
+Reserve() = Split(Cells(71, (k * 2)).Value, " / ")
+Cells(71, (k * 2)).Value = Reserve(0) & " / " & result
+counter = counter + 1
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+
+If Not Cells(87, 6).Value = "" Then              'Idlers --- Troughing --- Roll Type
+result = Cells(87, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(76, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(77, (k * 2) + 1).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(88, 6).Value = "" Then              'Idlers --- Troughing --- Frame Type
+result = Cells(88, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(76, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(81, (k * 2)).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+
+If Not Cells(90, 6).Value = "" Then              'Idlers --- V-return --- Roll Type
+result = Cells(90, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(82, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(83, (k * 2) + 1).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(91, 6).Value = "" Then              'Idlers --- V-return --- Frame Type
+result = Cells(91, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(82, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(87, (k * 2)).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(93, 6).Value = "" Then              'Idlers --- Impact --- Roll Type
+result = Cells(93, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(88, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(89, (k * 2) + 1).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(94, 6).Value = "" Then              'Idlers --- Impact --- Frame Type
+result = Cells(94, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(88, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(93, (k * 2)).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(96, 6).Value = "" Then              'Idlers --- Transition --- Roll Type
+result = Cells(96, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(94, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(95, (k * 2) + 1).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(97, 6).Value = "" Then              'Idlers --- Transition --- Frame Type
+result = Cells(97, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(94, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(99, (k * 2)).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(99, 6).Value = "" Then              'Idlers --- Flat Return --- Roll Type
+result = Cells(99, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(100, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(101, (k * 2) + 1).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(100, 6).Value = "" Then              'Idlers --- Flat Return --- Frame Type
+result = Cells(100, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(100, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(105, (k * 2)).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(102, 6).Value = "" Then              'Idlers --- Custom #1 --- Name
+result = Cells(102, 6).Value
+Worksheets("Technical Summary").Activate
+Cells(106, 2).Value = result
+counter = counter + 1
+Worksheets("Idlers Datasheet").Activate
+For k = 1 To 60
+Cells((k * 20) - 4, 20).Value = result
+counter = counter + 1
+Next k
+Worksheets("Drafting Table Templete").Activate
+Cells(10, 31).Value = result
+Worksheets("Project Setup").Activate
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(103, 6).Value = "" Then              'Idlers --- Custom #1 --- Roll Type
+result = Cells(103, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(106, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(107, (k * 2) + 1).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(104, 6).Value = "" Then              'Idlers --- Custom #1 --- Frame Type
+result = Cells(104, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(106, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(111, (k * 2)).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(106, 6).Value = "" Then              'Idlers --- Custom #2 --- Name
+result = Cells(106, 6).Value
+Worksheets("Technical Summary").Activate
+Cells(112, 2).Value = result
+counter = counter + 1
+Worksheets("Idlers Datasheet").Activate
+For k = 1 To 60
+Cells((k * 20) - 3, 20).Value = result
+counter = counter + 1
+Next k
+Worksheets("Drafting Table Templete").Activate
+Cells(11, 31).Value = result
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(107, 6).Value = "" Then              'Idlers --- Custom #2 --- Roll Type
+result = Cells(107, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(112, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(113, (k * 2) + 1).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(108, 6).Value = "" Then              'Idlers --- Custom #2 --- Frame Type
+result = Cells(108, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(112, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(117, (k * 2)).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(110, 6).Value = "" Then              'Idlers --- Custom #3 --- Name
+result = Cells(110, 6).Value
+Worksheets("Technical Summary").Activate
+Cells(118, 2).Value = result
+counter = counter + 1
+Worksheets("Idlers Datasheet").Activate
+For k = 1 To 60
+Cells((k * 20) - 2, 20).Value = result
+counter = counter + 1
+Next k
+Worksheets("Drafting Table Templete").Activate
+Cells(12, 31).Value = result
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(111, 6).Value = "" Then              'Idlers --- Custom #3 --- Roll Type
+result = Cells(111, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(118, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(119, (k * 2) + 1).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(112, 6).Value = "" Then              'Idlers --- Custom #3 --- Frame Type
+result = Cells(112, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(118, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(123, (k * 2)).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(114, 6).Value = "" Then              'Idlers --- Custom #4 --- Name
+result = Cells(114, 6).Value
+Worksheets("Technical Summary").Activate
+Cells(124, 2).Value = result
+counter = counter + 1
+Worksheets("Idlers Datasheet").Activate
+For k = 1 To 60
+Cells((k * 20) - 1, 20).Value = result
+counter = counter + 1
+Next k
+Worksheets("Drafting Table Templete").Activate
+Cells(13, 31).Value = result
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(115, 6).Value = "" Then              'Idlers --- Custom #4 --- Roll Type
+result = Cells(115, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(124, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(125, (k * 2) + 1).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(116, 6).Value = "" Then              'Idlers --- Custom #4 --- Frame Type
+result = Cells(116, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(124, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(129, (k * 2)).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(118, 6).Value = "" Then              'Idlers --- Custom #5 --- Name
+result = Cells(118, 6).Value
+Worksheets("Technical Summary").Activate
+Cells(130, 2).Value = result
+counter = counter + 1
+Worksheets("Idlers Datasheet").Activate
+For k = 1 To 60
+Cells((k * 20), 20).Value = result
+counter = counter + 1
+Next k
+Worksheets("Drafting Table Templete").Activate
+Cells(14, 31).Value = result
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(119, 6).Value = "" Then              'Idlers --- Custom #5 --- Roll Type
+result = Cells(119, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(130, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(131, (k * 2) + 1).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(120, 6).Value = "" Then              'Idlers --- Custom #5 --- Frame Type
+result = Cells(120, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(130, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(135, (k * 2)).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(122, 6).Value = "" Then              'Idlers --- Custom #6 --- Name
+result = Cells(122, 6).Value
+Worksheets("Technical Summary").Activate
+Cells(136, 2).Value = result
+counter = counter + 1
+Worksheets("Idlers Datasheet").Activate
+For k = 1 To 60
+Cells((k * 20) + 1, 20).Value = result
+counter = counter + 1
+Next k
+Worksheets("Drafting Table Templete").Activate
+Cells(15, 31).Value = result
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(123, 6).Value = "" Then              'Idlers --- Custom #6 --- Roll Type
+result = Cells(123, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(136, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(137, (k * 2) + 1).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(124, 6).Value = "" Then              'Idlers --- Custom #6 --- Frame Type
+result = Cells(124, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(136, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(141, (k * 2)).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(126, 6).Value = "" Then              'Idlers --- Custom #7 --- Name
+result = Cells(126, 6).Value
+Worksheets("Technical Summary").Activate
+Cells(142, 2).Value = result
+counter = counter + 1
+Worksheets("Idlers Datasheet").Activate
+For k = 1 To 60
+Cells((k * 20) + 2, 20).Value = result
+counter = counter + 1
+Next k
+Worksheets("Drafting Table Templete").Activate
+Cells(16, 31).Value = result
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(127, 6).Value = "" Then              'Idlers --- Custom #7 --- Roll Type
+result = Cells(127, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(142, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(143, (k * 2) + 1).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(128, 6).Value = "" Then              'Idlers --- Custom #7 --- Frame Type
+result = Cells(128, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(142, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(147, (k * 2)).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(130, 6).Value = "" Then              'Idlers --- Custom #8 --- Name
+result = Cells(130, 6).Value
+Worksheets("Technical Summary").Activate
+Cells(148, 2).Value = result
+counter = counter + 1
+Worksheets("Idlers Datasheet").Activate
+For k = 1 To 60
+Cells((k * 20) + 3, 20).Value = result
+counter = counter + 1
+Next k
+Worksheets("Drafting Table Templete").Activate
+Cells(17, 31).Value = result
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(131, 6).Value = "" Then              'Idlers --- Custom #8 --- Roll Type
+result = Cells(131, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(148, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(149, (k * 2) + 1).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(132, 6).Value = "" Then              'Idlers --- Custom #8 --- Frame Type
+result = Cells(132, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(148, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(153, (k * 2)).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(134, 6).Value = "" Then              'Idlers --- Custom #9 --- Name
+result = Cells(134, 6).Value
+Worksheets("Technical Summary").Activate
+Cells(154, 2).Value = result
+counter = counter + 1
+Worksheets("Idlers Datasheet").Activate
+For k = 1 To 60
+Cells((k * 20) + 4, 20).Value = result
+counter = counter + 1
+Next k
+Worksheets("Drafting Table Templete").Activate
+Cells(18, 31).Value = result
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(135, 6).Value = "" Then              'Idlers --- Custom #9 --- Roll Type
+result = Cells(135, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(154, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(155, (k * 2) + 1).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(136, 6).Value = "" Then              'Idlers --- Custom #9 --- Frame Type
+result = Cells(136, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(154, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(159, (k * 2)).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(138, 6).Value = "" Then              'Idlers --- Custom #10 --- Name
+result = Cells(138, 6).Value
+Worksheets("Technical Summary").Activate
+Cells(112, 2).Value = result
+counter = counter + 1
+Worksheets("Idlers Datasheet").Activate
+For k = 1 To 60
+Cells((k * 20) + 5, 20).Value = result
+counter = counter + 1
+Next k
+Worksheets("Drafting Table Templete").Activate
+Cells(19, 31).Value = result
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(139, 6).Value = "" Then              'Idlers --- Custom #10 --- Roll Type
+result = Cells(139, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(160, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(161, (k * 2) + 1).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(140, 6).Value = "" Then              'Idlers --- Custom #10 --- Frame Type
+result = Cells(140, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(160, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(165, (k * 2)).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(142, 6).Value = "" Then              'Idlers --- Custom #11 --- Name
+result = Cells(142, 6).Value
+Worksheets("Technical Summary").Activate
+Cells(166, 2).Value = result
+counter = counter + 1
+Worksheets("Idlers Datasheet").Activate
+For k = 1 To 60
+Cells((k * 20) + 6, 20).Value = result
+counter = counter + 1
+Next k
+Worksheets("Drafting Table Templete").Activate
+Cells(20, 31).Value = result
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(143, 6).Value = "" Then              'Idlers --- Custom #11 --- Roll Type
+result = Cells(143, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(166, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(167, (k * 2) + 1).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(144, 6).Value = "" Then              'Idlers --- Custom #11 --- Frame Type
+result = Cells(144, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(166, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(171, (k * 2)).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(146, 6).Value = "" Then              'Idlers --- Custom #12 --- Name
+result = Cells(146, 6).Value
+Worksheets("Technical Summary").Activate
+Cells(172, 2).Value = result
+counter = counter + 1
+Worksheets("Idlers Datasheet").Activate
+For k = 1 To 60
+Cells((k * 20) + 7, 20).Value = result
+counter = counter + 1
+Next k
+Worksheets("Drafting Table Templete").Activate
+Cells(21, 31).Value = result
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(147, 6).Value = "" Then              'Idlers --- Custom #12 --- Roll Type
+result = Cells(147, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(172, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(173, (k * 2) + 1).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(148, 6).Value = "" Then              'Idlers --- Custom #12 --- Frame Type
+result = Cells(148, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(172, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(177, (k * 2)).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(150, 6).Value = "" Then              'Idlers --- Custom #13 --- Name
+result = Cells(150, 6).Value
+Worksheets("Technical Summary").Activate
+Cells(178, 2).Value = result
+counter = counter + 1
+Worksheets("Idlers Datasheet").Activate
+For k = 1 To 60
+Cells((k * 20) + 8, 20).Value = result
+counter = counter + 1
+Next k
+Worksheets("Drafting Table Templete").Activate
+Cells(22, 31).Value = result
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(151, 6).Value = "" Then              'Idlers --- Custom #13 --- Roll Type
+result = Cells(151, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(178, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(179, (k * 2) + 1).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(152, 6).Value = "" Then              'Idlers --- Custom #13 --- Frame Type
+result = Cells(152, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(178, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(183, (k * 2)).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(154, 6).Value = "" Then              'Idlers --- Custom #14 --- Name
+result = Cells(154, 6).Value
+Worksheets("Technical Summary").Activate
+Cells(184, 2).Value = result
+counter = counter + 1
+Worksheets("Idlers Datasheet").Activate
+For k = 1 To 60
+Cells((k * 20) + 9, 20).Value = result
+counter = counter + 1
+Next k
+Worksheets("Drafting Table Templete").Activate
+Cells(23, 31).Value = result
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(155, 6).Value = "" Then              'Idlers --- Custom #14 --- Roll Type
+result = Cells(155, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(184, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(185, (k * 2) + 1).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(156, 6).Value = "" Then              'Idlers --- Custom #14 --- Frame Type
+result = Cells(156, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(184, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(189, (k * 2)).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(158, 6).Value = "" Then              'Idlers --- Custom #15 --- Name
+result = Cells(158, 6).Value
+Worksheets("Technical Summary").Activate
+Cells(190, 2).Value = result
+counter = counter + 1
+Worksheets("Idlers Datasheet").Activate
+For k = 1 To 60
+Cells((k * 20) + 10, 20).Value = result
+counter = counter + 1
+Next k
+Worksheets("Drafting Table Templete").Activate
+Cells(25, 31).Value = result
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(159, 6).Value = "" Then              'Idlers --- Custom #15 --- Roll Type
+result = Cells(159, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(190, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(191, (k * 2) + 1).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(160, 6).Value = "" Then              'Idlers --- Custom #15 --- Frame Type
+result = Cells(160, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(190, (k * 2)).Value
+If Not oldtext = "-" Then
+Cells(195, (k * 2)).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+
+If Not Cells(164, 6).Value = "" Then              'Pulley --- Drive --- Lagging Material
+result = Cells(164, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+If Not Cells(224, (k * 2)).Value = "" Then
+Cells(224, (k * 2)).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(165, 6).Value = "" Then              'Pulley --- Drive --- Lagging Thickness
+result = Cells(165, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(224, (k * 2) + 1).Value
+If Not oldtext = "-" Then
+slashPos = InStr(oldtext, "mm /")
+Cells(224, (k * 2) + 1).Value = Replace(oldtext, Left(oldtext, slashPos - 1), result)
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(166, 6).Value = "" Then              'Pulley --- Drive --- Lagging Pattern
+result = Cells(166, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(224, (k * 2) + 1).Value
+If Not oldtext = "-" Then
+slashPos = InStr(oldtext, "mm /")
+Cells(224, (k * 2) + 1).Value = Replace(oldtext, Right(oldtext, Len(oldtext) - slashPos - 4), result)
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+
+If Not Cells(169, 6).Value = "" Then              'Pulley --- HT Bends --- Lagging Material
+result = Cells(169, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+If Not Cells(232, (k * 2)).Value = "" Then
+Cells(232, (k * 2)).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(170, 6).Value = "" Then              'Pulley --- HT Bends --- Lagging Thickness
+result = Cells(170, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(232, (k * 2) + 1).Value
+If Not oldtext = "-" Then
+slashPos = InStr(oldtext, "mm /")
+Cells(232, (k * 2) + 1).Value = Replace(oldtext, Left(oldtext, slashPos - 1), result)
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(171, 6).Value = "" Then              'Pulley --- HT Bends --- Lagging Pattern
+result = Cells(171, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(232, (k * 2) + 1).Value
+If Not oldtext = "-" Then
+slashPos = InStr(oldtext, "mm /")
+Cells(232, (k * 2) + 1).Value = Replace(oldtext, Right(oldtext, Len(oldtext) - slashPos - 4), result)
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+
+If Not Cells(174, 6).Value = "" Then              'Pulley --- TAKE-UP and LT BENDS --- Lagging Material
+result = Cells(174, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+If Not Cells(240, (k * 2)).Value = "" Then
+Cells(240, (k * 2)).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(175, 6).Value = "" Then              'Pulley --- TAKE-UP and LT BENDS --- Lagging Thickness
+result = Cells(175, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(240, (k * 2) + 1).Value
+If Not oldtext = "-" Then
+slashPos = InStr(oldtext, "mm /")
+Cells(240, (k * 2) + 1).Value = Replace(oldtext, Left(oldtext, slashPos - 1), result)
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(176, 6).Value = "" Then              'Pulley --- TAKE-UP and LT BENDS --- Lagging Pattern
+result = Cells(176, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(240, (k * 2) + 1).Value
+If Not oldtext = "-" Then
+slashPos = InStr(oldtext, "mm /")
+Cells(240, (k * 2) + 1).Value = Replace(oldtext, Right(oldtext, Len(oldtext) - slashPos - 4), result)
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+
+If Not Cells(179, 6).Value = "" Then              'Pulley --- Tail --- Lagging Material
+result = Cells(179, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+If Not Cells(248, (k * 2)).Value = "" Then
+Cells(248, (k * 2)).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(180, 6).Value = "" Then              'Pulley --- Tail --- Lagging Thickness
+result = Cells(180, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(248, (k * 2) + 1).Value
+If Not oldtext = "-" Then
+slashPos = InStr(oldtext, "mm /")
+Cells(248, (k * 2) + 1).Value = Replace(oldtext, Left(oldtext, slashPos - 1), result)
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(181, 6).Value = "" Then              'Pulley --- Tail --- Lagging Pattern
+result = Cells(181, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(248, (k * 2) + 1).Value
+If Not oldtext = "-" Then
+slashPos = InStr(oldtext, "mm /")
+Cells(248, (k * 2) + 1).Value = Replace(oldtext, Right(oldtext, Len(oldtext) - slashPos - 4), result)
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+
+If Not Cells(184, 6).Value = "" Then              'Pulley --- LT SNUB  --- Lagging Material
+result = Cells(184, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+If Not Cells(256, (k * 2)).Value = "" Then
+Cells(256, (k * 2)).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(185, 6).Value = "" Then              'Pulley --- LT SNUB  --- Lagging Thickness
+result = Cells(185, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(256, (k * 2) + 1).Value
+If Not oldtext = "-" Then
+slashPos = InStr(oldtext, "mm /")
+Cells(256, (k * 2) + 1).Value = Replace(oldtext, Left(oldtext, slashPos - 1), result)
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(186, 6).Value = "" Then              'Pulley --- LT SNUB  --- Lagging Pattern
+result = Cells(186, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(256, (k * 2) + 1).Value
+If Not oldtext = "-" Then
+slashPos = InStr(oldtext, "mm /")
+Cells(256, (k * 2) + 1).Value = Replace(oldtext, Right(oldtext, Len(oldtext) - slashPos - 4), result)
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+
+If Not Cells(189, 6).Value = "" Then              'Pulley --- HEAD --- Lagging Material
+result = Cells(189, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+If Not Cells(264, (k * 2)).Value = "" Then
+Cells(264, (k * 2)).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(190, 6).Value = "" Then              'Pulley --- HEAD --- Lagging Thickness
+result = Cells(190, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(264, (k * 2) + 1).Value
+If Not oldtext = "-" Then
+slashPos = InStr(oldtext, "mm /")
+Cells(264, (k * 2) + 1).Value = Replace(oldtext, Left(oldtext, slashPos - 1), result)
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(191, 6).Value = "" Then              'Pulley --- HEAD --- Lagging Pattern
+result = Cells(191, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(264, (k * 2) + 1).Value
+If Not oldtext = "-" Then
+slashPos = InStr(oldtext, "mm /")
+Cells(264, (k * 2) + 1).Value = Replace(oldtext, Right(oldtext, Len(oldtext) - slashPos - 4), result)
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+
+If Not Cells(194, 6).Value = "" Then              'Pulley --- HT SNUB --- Lagging Material
+result = Cells(194, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+If Not Cells(272, (k * 2)).Value = "" Then
+Cells(272, (k * 2)).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(195, 6).Value = "" Then              'Pulley --- HT SNUB --- Lagging Thickness
+result = Cells(195, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(272, (k * 2) + 1).Value
+If Not oldtext = "-" Then
+slashPos = InStr(oldtext, "mm /")
+Cells(272, (k * 2) + 1).Value = Replace(oldtext, Left(oldtext, slashPos - 1), result)
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(196, 6).Value = "" Then              'Pulley --- HT SNUB --- Lagging Pattern
+result = Cells(196, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(272, (k * 2) + 1).Value
+If Not oldtext = "-" Then
+slashPos = InStr(oldtext, "mm /")
+Cells(272, (k * 2) + 1).Value = Replace(oldtext, Right(oldtext, Len(oldtext) - slashPos - 4), result)
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(198, 6).Value = "" Then              'Pulley --- Custom #1 --- Name
+result = Cells(198, 6).Value
+Worksheets("Technical Summary").Activate
+Cells(275, 2).Value = result
+counter = counter + 1
+Worksheets("Pulleys Datasheet").Activate
+For k = 1 To 60
+Cells((k * 12) + 6, 21).Value = result
+counter = counter + 1
+Next k
+Worksheets("Drafting Table Templete").Activate
+Cells(11, 25).Value = result
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(199, 6).Value = "" Then              'Pulley --- Custom #1 --- Lagging Material
+result = Cells(199, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+If Not Cells(280, (k * 2)).Value = "" Then
+Cells(280, (k * 2)).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(200, 6).Value = "" Then              'Pulley --- Custom #1 --- Lagging Thickness
+result = Cells(200, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(280, (k * 2) + 1).Value
+If Not oldtext = "-" Then
+slashPos = InStr(oldtext, "mm /")
+Cells(280, (k * 2) + 1).Value = Replace(oldtext, Left(oldtext, slashPos - 1), result)
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(201, 6).Value = "" Then              'Pulley --- Custom #1 --- Lagging Pattern
+result = Cells(201, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(280, (k * 2) + 1).Value
+If Not oldtext = "-" Then
+slashPos = InStr(oldtext, "mm /")
+Cells(280, (k * 2) + 1).Value = Replace(oldtext, Right(oldtext, Len(oldtext) - slashPos - 4), result)
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(203, 6).Value = "" Then              'Pulley --- Custom #2 --- Name
+result = Cells(203, 6).Value
+Worksheets("Technical Summary").Activate
+Cells(283, 2).Value = result
+counter = counter + 1
+Worksheets("Pulleys Datasheet").Activate
+For k = 1 To 60
+Cells((k * 12) + 7, 21).Value = result
+counter = counter + 1
+Next k
+Worksheets("Drafting Table Templete").Activate
+Cells(12, 25).Value = result
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(204, 6).Value = "" Then              'Pulley --- Custom #2 --- Lagging Material
+result = Cells(204, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+If Not Cells(288, (k * 2)).Value = "" Then
+Cells(288, (k * 2)).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(205, 6).Value = "" Then              'Pulley --- Custom #2 --- Lagging Thickness
+result = Cells(205, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(288, (k * 2) + 1).Value
+If Not oldtext = "-" Then
+slashPos = InStr(oldtext, "mm /")
+Cells(288, (k * 2) + 1).Value = Replace(oldtext, Left(oldtext, slashPos - 1), result)
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(206, 6).Value = "" Then              'Pulley --- Custom #2 --- Lagging Pattern
+result = Cells(206, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(288, (k * 2) + 1).Value
+If Not oldtext = "-" Then
+slashPos = InStr(oldtext, "mm /")
+Cells(288, (k * 2) + 1).Value = Replace(oldtext, Right(oldtext, Len(oldtext) - slashPos - 4), result)
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(208, 6).Value = "" Then              'Pulley --- Custom #3 --- Name
+result = Cells(208, 6).Value
+Worksheets("Technical Summary").Activate
+Cells(291, 2).Value = result
+counter = counter + 1
+Worksheets("Pulleys Datasheet").Activate
+For k = 1 To 60
+Cells((k * 12) + 8, 21).Value = result
+counter = counter + 1
+Next k
+Worksheets("Drafting Table Templete").Activate
+Cells(13, 25).Value = result
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(209, 6).Value = "" Then              'Pulley --- Custom #3 --- Lagging Material
+result = Cells(209, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+If Not Cells(296, (k * 2)).Value = "" Then
+Cells(296, (k * 2)).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(210, 6).Value = "" Then              'Pulley --- Custom #3 --- Lagging Thickness
+result = Cells(210, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(296, (k * 2) + 1).Value
+If Not oldtext = "-" Then
+slashPos = InStr(oldtext, "mm /")
+Cells(296, (k * 2) + 1).Value = Replace(oldtext, Left(oldtext, slashPos - 1), result)
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(211, 6).Value = "" Then              'Pulley --- Custom #3 --- Lagging Pattern
+result = Cells(211, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(296, (k * 2) + 1).Value
+If Not oldtext = "-" Then
+slashPos = InStr(oldtext, "mm /")
+Cells(296, (k * 2) + 1).Value = Replace(oldtext, Right(oldtext, Len(oldtext) - slashPos - 4), result)
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(213, 6).Value = "" Then              'Pulley --- Custom #4 --- Name
+result = Cells(213, 6).Value
+Worksheets("Technical Summary").Activate
+Cells(299, 2).Value = result
+counter = counter + 1
+Worksheets("Pulleys Datasheet").Activate
+For k = 1 To 60
+Cells((k * 12) + 9, 21).Value = result
+counter = counter + 1
+Next k
+Worksheets("Drafting Table Templete").Activate
+Cells(14, 25).Value = result
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(214, 6).Value = "" Then              'Pulley --- Custom #4 --- Lagging Material
+result = Cells(214, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+If Not Cells(304, (k * 2)).Value = "" Then
+Cells(304, (k * 2)).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(215, 6).Value = "" Then              'Pulley --- Custom #4 --- Lagging Thickness
+result = Cells(215, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(304, (k * 2) + 1).Value
+If Not oldtext = "-" Then
+slashPos = InStr(oldtext, "mm /")
+Cells(304, (k * 2) + 1).Value = Replace(oldtext, Left(oldtext, slashPos - 1), result)
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(216, 6).Value = "" Then              'Pulley --- Custom #4 --- Lagging Pattern
+result = Cells(216, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(304, (k * 2) + 1).Value
+If Not oldtext = "-" Then
+slashPos = InStr(oldtext, "mm /")
+Cells(304, (k * 2) + 1).Value = Replace(oldtext, Right(oldtext, Len(oldtext) - slashPos - 4), result)
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(218, 6).Value = "" Then              'Pulley --- Custom #5 --- Name
+result = Cells(218, 6).Value
+Worksheets("Technical Summary").Activate
+Cells(307, 2).Value = result
+counter = counter + 1
+Worksheets("Pulleys Datasheet").Activate
+For k = 1 To 60
+Cells((k * 12) + 10, 21).Value = result
+counter = counter + 1
+Next k
+Worksheets("Drafting Table Templete").Activate
+Cells(15, 25).Value = result
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(219, 6).Value = "" Then              'Pulley --- Custom #5 --- Lagging Material
+result = Cells(219, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+If Not Cells(312, (k * 2)).Value = "" Then
+Cells(312, (k * 2)).Value = result
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(220, 6).Value = "" Then              'Pulley --- Custom #5 --- Lagging Thickness
+result = Cells(220, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(312, (k * 2) + 1).Value
+If Not oldtext = "-" Then
+slashPos = InStr(oldtext, "mm /")
+Cells(312, (k * 2) + 1).Value = Replace(oldtext, Left(oldtext, slashPos - 1), result)
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+If Not Cells(221, 6).Value = "" Then              'Pulley --- Custom #5 --- Lagging Pattern
+result = Cells(221, 6).Value
+For k = 2 To conveyorCount
+Worksheets("Technical Summary").Activate
+oldtext = Cells(312, (k * 2) + 1).Value
+If Not oldtext = "-" Then
+slashPos = InStr(oldtext, "mm /")
+Cells(312, (k * 2) + 1).Value = Replace(oldtext, Right(oldtext, Len(oldtext) - slashPos - 4), result)
+counter = counter + 1
+End If
+Next k
+Worksheets("Project Setup").Activate
+End If
+
+
+
+
+Application.DisplayAlerts = True
+Application.ScreenUpdating = True
+Application.Calculation = xlCalculationAutomatic
+
+x = MsgBox(CStr(counter) & " changes was made", vbInformation, "Bulk Changes")
+End Sub
+
+
+
+
+
