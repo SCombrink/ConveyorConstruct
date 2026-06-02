@@ -31,4 +31,4 @@ Desktop.ini
 .idea/
 *.suo
 *.sln
-*.sw?
+*.sw?src-tauri/.cargo/

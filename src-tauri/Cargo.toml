@@ -18,3 +18,6 @@ umya-spreadsheet = "2.3.3"
 
 [features]
 custom-protocol = ["tauri/custom-protocol"]
+
+[patch.crates-io]
+image = { git = "https://github.com/image-rs/image", tag = "v0.24.9" }
